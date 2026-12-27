@@ -11,6 +11,7 @@
     activeTab: "contacts",
     recentsFilter: "all",
     contactSearchQuery: "",
+    emergencyExpanded: false,
     expandedMessageId: null,
     playingMessageId: null,
     playbackRate: 1,
@@ -52,7 +53,10 @@
       "pushNotifTitle", "pushNotifSub", "pushNotifCloseBtn",
       "mailboxQuotaPill", "mailboxQuotaText", "activeCallerQuotaText",
       "themeToggleBtn", "themeToggleIcon", "themeToggleLabel",
-      "contactSearchInput", "contactsList", "contactsEmpty", "addContactToggleBtn", "emptyAddContactBtn",
+      "contactSearchInput", "contactsScrollBody", "alphaIndexBar", "emergencySection", "emergencyToggleBtn", "emergencyCountBadge", "emergencyChevron", "emergencyList",
+      "dialpad-fab", "dialpad-popup", "dialpad-close",
+      "dial-input", "dial-backspace", "dial-call-btn",
+      "contactsList", "contactsEmpty", "addContactToggleBtn", "emptyAddContactBtn",
       "recentsFilterBar", "recentsList", "recentsEmpty", "recentsEmptyTitle", "recentsEmptyDesc", "clearHistoryBtn",
       "voicemailList", "voicemailEmpty", "voicemailSubtitle", "clearReadBtn", "quickTriggerCallBtn",
       "favoritesList", "favoritesEmpty", "favoritesBadge",
@@ -68,10 +72,10 @@
       "contactDetailAvatar", "contactDetailName", "contactDetailLabelBadge",
       "contactDetailPhone", "contactDetailEmail", "contactDetailNotes",
       "contactDetailActiveBadge", "contactDetailCountBadge", "contactDetailStatusBadge", "contactDetailStats",
-      "contactDetailEditBtn", "contactDetailUnwantedBtn", "contactDetailBlockBtn", "contactDetailDeleteBtn",
+      "contactDetailEditBtn", "contactDetailFavoriteBtn", "contactDetailUnwantedBtn", "contactDetailBlockBtn", "contactDetailDeleteBtn",
       "contactDetailList", "contactDetailEmpty",
       "contactFormModal", "contactFormTitle", "contactFormCancelBtn", "contactModalForm",
-      "contactFormName", "contactFormPhone", "contactFormEmail", "contactFormLabel", "contactFormNotes",
+      "contactFormName", "contactFormPhone", "contactFormEmail", "contactFormLabel", "contactFormNotes", "contactFormEmergencyToggle", "contactFormEmergencyBtn",
       "contactFormBackBtn", "contactFormSubmitBtn",
       "confirmDeleteModal", "confirmDeleteText", "cancelDeleteBtn", "confirmDeleteBtn",
       "confirmClearHistoryModal", "cancelClearHistoryBtn", "confirmClearHistoryBtn",
@@ -393,9 +397,7 @@
   }
 
   function sortContactsList(contacts) {
-    return (contacts || []).slice().sort(function (a, b) {
-      return String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" });
-    });
+    return Storage.sortContactsAlphabetically(contacts);
   }
 
   function renderQuotas() {
@@ -473,6 +475,10 @@
       state.selectedCallerId = sorted[0].id;
       select.value = state.selectedCallerId;
     } else {
+      var emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "No saved contacts — use number input below";
+      select.appendChild(emptyOpt);
       state.selectedCallerId = "";
     }
   }
@@ -712,11 +718,177 @@
     return card;
   }
 
+  function dialPhoneNumber(phone) {
+    var telNum = String(phone || "").replace(/[^\d+*#]/g, "");
+    if (telNum) {
+      global.location.href = "tel:" + telNum;
+    }
+  }
+
+  function renderEmergencySection(query) {
+    if (!els.emergencySection || !els.emergencyList || !els.emergencyToggleBtn || !els.emergencyCountBadge) {
+      return;
+    }
+    var customEmergency = sortContactsList(
+      (state.meta.contacts || []).filter(function (c) {
+        return Boolean(c && c.isEmergency && !c.builtIn);
+      })
+    );
+    var builtInEmergency = Storage.EMERGENCY_CONTACTS || [];
+    var combined = customEmergency.concat(builtInEmergency);
+
+    var matched = combined.filter(function (ec) {
+      if (!query) return true;
+      var sourceLabel = ec.builtIn ? "built-in" : "personal";
+      return (
+        ec.name.toLowerCase().indexOf(query) !== -1 ||
+        String(ec.phone).toLowerCase().indexOf(query) !== -1 ||
+        sourceLabel.indexOf(query) !== -1 ||
+        "emergency".indexOf(query) !== -1
+      );
+    });
+
+    els.emergencyCountBadge.textContent = String(matched.length);
+    els.emergencySection.classList.toggle("hidden", Boolean(query) && matched.length === 0);
+
+    var shouldExpand = query ? matched.length > 0 : state.emergencyExpanded;
+    els.emergencyList.classList.toggle("hidden", !shouldExpand);
+    els.emergencyToggleBtn.setAttribute("aria-expanded", shouldExpand ? "true" : "false");
+
+    var list = els.emergencyList;
+    list.innerHTML = "";
+    matched.forEach(function (ec) {
+      var isBuiltIn = Boolean(ec.builtIn);
+      var row = document.createElement("div");
+      row.className = "emergency-row";
+      row.setAttribute("role", "listitem");
+      row.addEventListener("click", function () {
+        if (isBuiltIn) {
+          dialPhoneNumber(ec.phone);
+        } else {
+          openContactDetail(ec.id);
+        }
+      });
+
+      var info = document.createElement("div");
+      info.className = "emergency-row-info";
+
+      var titleLine = document.createElement("div");
+      titleLine.className = "emergency-row-title-line";
+
+      var nameEl = document.createElement("span");
+      nameEl.className = "emergency-row-name";
+      nameEl.textContent = ec.name;
+
+      var sourcePill = document.createElement("span");
+      sourcePill.className = "emergency-source-pill " + (isBuiltIn ? "built-in" : "personal");
+      sourcePill.textContent = isBuiltIn ? "Built-in" : "Personal";
+
+      titleLine.appendChild(nameEl);
+      titleLine.appendChild(sourcePill);
+
+      var numEl = document.createElement("span");
+      numEl.className = "emergency-row-number";
+      numEl.textContent = ec.phone;
+
+      info.appendChild(titleLine);
+      info.appendChild(numEl);
+
+      var actions = document.createElement("div");
+      actions.className = "emergency-row-actions";
+
+      if (!isBuiltIn) {
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "call-chip-btn emergency-edit-btn";
+        editBtn.textContent = "Edit";
+        editBtn.setAttribute("aria-label", "Edit " + ec.name);
+        editBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openContactFormModal(ec);
+        });
+        actions.appendChild(editBtn);
+      }
+
+      var callBtn = document.createElement("button");
+      callBtn.type = "button";
+      callBtn.className = "call-chip-btn emergency-call-btn";
+      callBtn.textContent = "Call";
+      callBtn.setAttribute("aria-label", "Call " + ec.name + " " + ec.phone);
+      callBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        dialPhoneNumber(ec.phone);
+      });
+      actions.appendChild(callBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  var alphaClearTimerId = null;
+
+  function highlightAlphaLetter(letter, autoClear) {
+    if (!els.alphaIndexBar) return;
+    els.alphaIndexBar.querySelectorAll(".alpha-index-item").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-index-letter") === letter);
+    });
+    if (alphaClearTimerId) {
+      global.clearTimeout(alphaClearTimerId);
+      alphaClearTimerId = null;
+    }
+    if (autoClear && letter) {
+      alphaClearTimerId = global.setTimeout(function () {
+        if (!els.alphaIndexBar) return;
+        els.alphaIndexBar.querySelectorAll(".alpha-index-item.active").forEach(function (btn) {
+          btn.classList.remove("active");
+        });
+        alphaClearTimerId = null;
+      }, 450);
+    }
+  }
+
+  function jumpToContactLetter(letter, smooth) {
+    if (!letter || !els.contactsList || !els.contactsScrollBody) return;
+    var safeSelector = letter === "#"
+      ? '[data-letter-header="#"], [data-letter="#"]'
+      : '[data-letter-header="' + letter + '"], [data-letter="' + letter + '"]';
+    var header = els.contactsList.querySelector(safeSelector);
+    if (!header) return;
+    var scrollRect = els.contactsScrollBody.getBoundingClientRect();
+    var headerRect = header.getBoundingClientRect();
+    var targetTop = Math.max(0, els.contactsScrollBody.scrollTop + (headerRect.top - scrollRect.top) - 4);
+    els.contactsScrollBody.scrollTo({
+      top: targetTop,
+      behavior: smooth ? "smooth" : "auto"
+    });
+  }
+
+  function renderAlphaIndexBar(availableLetters, hasHash) {
+    if (!els.alphaIndexBar) return;
+    var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    if (hasHash) letters.push("#");
+    els.alphaIndexBar.innerHTML = "";
+    letters.forEach(function (letter) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      var hasEntries = Boolean(availableLetters[letter]);
+      btn.className = "alpha-index-item" + (hasEntries ? "" : " empty");
+      btn.setAttribute("data-index-letter", letter);
+      btn.setAttribute("aria-label", "Jump to " + letter);
+      btn.textContent = letter;
+      els.alphaIndexBar.appendChild(btn);
+    });
+  }
+
   function renderContacts() {
     var list = els.contactsList;
     list.innerHTML = "";
 
     var query = (state.contactSearchQuery || "").trim().toLowerCase();
+    renderEmergencySection(query);
+
     var filtered = sortContactsList(state.meta.contacts).filter(function (c) {
       if (!query) return true;
       return (
@@ -728,7 +900,27 @@
 
     els.contactsEmpty.classList.toggle("hidden", filtered.length > 0);
 
+    var availableLetters = {};
+    var hasHash = false;
+    var currentLetter = "";
+
     filtered.forEach(function (c) {
+      var groupLetter = Storage.getContactLetterGroup(c.name);
+      availableLetters[groupLetter] = true;
+      if (groupLetter === "#") hasHash = true;
+
+      if (groupLetter !== currentLetter) {
+        currentLetter = groupLetter;
+        var header = document.createElement("div");
+        header.className = "contact-group-header";
+        header.setAttribute("data-letter", groupLetter);
+        header.setAttribute("data-letter-header", groupLetter);
+        header.setAttribute("role", "heading");
+        header.setAttribute("aria-level", "3");
+        header.textContent = groupLetter;
+        list.appendChild(header);
+      }
+
       var contactMsgs = getContactVoicemails(c.id);
       var vmCount = contactMsgs.length;
       var interaction = Storage.getInteraction(state.meta.interactions, c.id);
@@ -750,9 +942,21 @@
       var info = document.createElement("div");
       info.style.minWidth = "0";
 
+      var titleWrap = document.createElement("div");
+      titleWrap.className = "contact-title-wrap";
+
       var title = document.createElement("div");
       title.className = "row-title";
       title.textContent = c.name;
+      titleWrap.appendChild(title);
+
+      if (c.isFavorite) {
+        var favStar = document.createElement("span");
+        favStar.className = "contact-fav-star";
+        favStar.setAttribute("aria-label", "Favourited");
+        favStar.textContent = "★";
+        titleWrap.appendChild(favStar);
+      }
 
       var sub = document.createElement("div");
       sub.className = "row-sub";
@@ -761,10 +965,19 @@
       var badgesRow = document.createElement("div");
       badgesRow.className = "contact-meta-badges";
 
-      var activeBadge = document.createElement("span");
-      activeBadge.className = getActiveBadgeClass(interaction);
-      activeBadge.textContent = Storage.formatActiveStatus(interaction);
-      badgesRow.appendChild(activeBadge);
+      if (c.isEmergency) {
+        var emergencyTag = document.createElement("span");
+        emergencyTag.className = "label-pill emergency-pill";
+        emergencyTag.textContent = "Emergency";
+        badgesRow.appendChild(emergencyTag);
+      }
+
+      if (!c.isEmergency || interaction.conversations > 0 || interaction.missed > 0) {
+        var activeBadge = document.createElement("span");
+        activeBadge.className = getActiveBadgeClass(interaction);
+        activeBadge.textContent = Storage.formatActiveStatus(interaction);
+        badgesRow.appendChild(activeBadge);
+      }
 
       if (vmCount > 0) {
         var vmTag = document.createElement("span");
@@ -773,7 +986,7 @@
         badgesRow.appendChild(vmTag);
       }
 
-      info.appendChild(title);
+      info.appendChild(titleWrap);
       info.appendChild(sub);
       info.appendChild(badgesRow);
       left.appendChild(avatar);
@@ -788,6 +1001,13 @@
       callBtn.textContent = "Call";
       callBtn.addEventListener("click", function (e) {
         e.stopPropagation();
+        if (c.isEmergency) {
+          var telNum = String(c.phone || c.id).replace(/[^\d+*#]/g, "");
+          if (telNum) {
+            global.location.href = "tel:" + telNum;
+          }
+          return;
+        }
         requestNotificationPermissionOnGesture();
         state.selectedCallerId = c.id;
         renderAll();
@@ -800,6 +1020,8 @@
       row.appendChild(right);
       list.appendChild(row);
     });
+
+    renderAlphaIndexBar(availableLetters, hasHash);
   }
 
   function getCallTypeMeta(callType) {
@@ -845,7 +1067,7 @@
     els.recentsEmpty.classList.toggle("hidden", !isEmpty);
     if (isEmpty) {
       els.recentsEmptyTitle.textContent =
-        filter === "all" ? "No Call History Yet" : "No Matching Calls";
+        filter === "all" ? "No recent calls" : "No Matching Calls";
       els.recentsEmptyDesc.textContent =
         filter === "all"
           ? "Incoming, outgoing, missed, voicemail, and blocked calls will appear here."
@@ -1228,12 +1450,35 @@
     els.contactDetailBlockBtn.textContent = isBlocked ? "✓ Unblock" : "🚫 Block Contact";
 
     els.contactDetailCallBtn.onclick = function () {
+      if (contact.isEmergency) {
+        var telNum = String(contact.phone || contact.id).replace(/[^\d+*#]/g, "");
+        if (telNum) {
+          global.location.href = "tel:" + telNum;
+        }
+        return;
+      }
       requestNotificationPermissionOnGesture();
       closeContactDetail();
       state.selectedCallerId = contact.id;
       renderAll();
       startOutgoingCall(contact);
     };
+
+    if (els.contactDetailFavoriteBtn) {
+      var isFav = Boolean(contact.isFavorite);
+      els.contactDetailFavoriteBtn.className = "profile-action-btn fav-btn" + (isFav ? " active" : "");
+      els.contactDetailFavoriteBtn.setAttribute("aria-pressed", isFav ? "true" : "false");
+      els.contactDetailFavoriteBtn.textContent = isFav ? "★ Favourited" : "☆ Add to Favourites";
+      els.contactDetailFavoriteBtn.onclick = async function () {
+        contact.isFavorite = !contact.isFavorite;
+        Storage.upsertContactMetadata(contact.id, contact.nativeId, {
+          isFavorite: contact.isFavorite
+        });
+        await Storage.saveMeta(state.meta);
+        renderAll();
+        showToast(contact.isFavorite ? "Added to Favourites" : "Removed from Favourites");
+      };
+    }
 
     els.contactDetailEditBtn.onclick = function () {
       openContactFormModal(contact);
@@ -1266,6 +1511,18 @@
     });
   }
 
+  function syncEmergencyBarUI(isEmergency) {
+    var selected = Boolean(isEmergency);
+    if (els.contactFormEmergencyToggle) {
+      els.contactFormEmergencyToggle.checked = selected;
+    }
+    if (els.contactFormEmergencyBtn) {
+      els.contactFormEmergencyBtn.classList.toggle("active", selected);
+      els.contactFormEmergencyBtn.setAttribute("aria-pressed", selected ? "true" : "false");
+      els.contactFormEmergencyBtn.textContent = selected ? "✓ Added to Emergency" : "Add to Emergency";
+    }
+  }
+
   function openContactFormModal(contactToEdit) {
     var isEditing = Boolean(contactToEdit && contactToEdit.id);
     state.editingContactId = isEditing ? contactToEdit.id : null;
@@ -1276,6 +1533,7 @@
     els.contactFormEmail.value = contactToEdit ? (contactToEdit.email || "") : "";
     els.contactFormLabel.value = contactToEdit ? (contactToEdit.label || "Personal") : "Personal";
     els.contactFormNotes.value = contactToEdit ? (contactToEdit.notes || "") : "";
+    syncEmergencyBarUI(Boolean(contactToEdit && contactToEdit.isEmergency));
     els.contactFormModal.classList.remove("hidden");
     els.contactFormName.focus();
   }
@@ -1336,6 +1594,15 @@
       phone: phone,
       addedAt: Date.now()
     });
+    var existingBlockedContact = findContactByNumber(norm);
+    if (existingBlockedContact) {
+      existingBlockedContact.isBlocked = true;
+      existingBlockedContact.isUnwanted = false;
+    }
+    Storage.upsertContactMetadata(norm, existingBlockedContact && existingBlockedContact.nativeId, {
+      isBlocked: true,
+      isUnwanted: false
+    });
     await Storage.saveMeta(state.meta);
     renderAll();
     showToast("Blocked " + (name || phone) + " (Full Block)");
@@ -1346,15 +1613,22 @@
     state.meta.blockedList = (state.meta.blockedList || []).filter(function (b) {
       return Storage.normalizeCallerId(b.id || b.phone) !== norm;
     });
-    if (!findContactByNumber(norm) && itemMeta && (itemMeta.phone || itemMeta.name)) {
+    var existingUnblockedContact = findContactByNumber(norm);
+    if (existingUnblockedContact) {
+      existingUnblockedContact.isBlocked = false;
+    } else if (itemMeta && (itemMeta.phone || itemMeta.name)) {
       var restored = Storage.sanitizeContact({
         id: norm,
         name: itemMeta.name || itemMeta.phone,
         phone: itemMeta.phone || itemMeta.name,
-        label: "Personal"
+        label: "Personal",
+        isBlocked: false
       });
       state.meta.contacts.unshift(restored);
     }
+    Storage.upsertContactMetadata(norm, existingUnblockedContact && existingUnblockedContact.nativeId, {
+      isBlocked: false
+    });
     await Storage.saveMeta(state.meta);
     renderAll();
     showToast("Unblocked " + ((itemMeta && (itemMeta.name || itemMeta.phone)) || norm));
@@ -1376,6 +1650,15 @@
       phone: phone,
       addedAt: Date.now()
     });
+    var existingUnwantedContact = findContactByNumber(norm);
+    if (existingUnwantedContact) {
+      existingUnwantedContact.isUnwanted = true;
+      existingUnwantedContact.isBlocked = false;
+    }
+    Storage.upsertContactMetadata(norm, existingUnwantedContact && existingUnwantedContact.nativeId, {
+      isUnwanted: true,
+      isBlocked: false
+    });
     await Storage.saveMeta(state.meta);
     renderAll();
     showToast("Added " + (name || phone) + " to Unwanted List");
@@ -1386,15 +1669,22 @@
     state.meta.unwantedList = (state.meta.unwantedList || []).filter(function (u) {
       return Storage.normalizeCallerId(u.id || u.phone) !== norm;
     });
-    if (!findContactByNumber(norm) && itemMeta && (itemMeta.phone || itemMeta.name)) {
+    var existingRestoredContact = findContactByNumber(norm);
+    if (existingRestoredContact) {
+      existingRestoredContact.isUnwanted = false;
+    } else if (itemMeta && (itemMeta.phone || itemMeta.name)) {
       var restored = Storage.sanitizeContact({
         id: norm,
         name: itemMeta.name || itemMeta.phone,
         phone: itemMeta.phone || itemMeta.name,
-        label: "Personal"
+        label: "Personal",
+        isUnwanted: false
       });
       state.meta.contacts.unshift(restored);
     }
+    Storage.upsertContactMetadata(norm, existingRestoredContact && existingRestoredContact.nativeId, {
+      isUnwanted: false
+    });
     await Storage.saveMeta(state.meta);
     renderAll();
     showToast("Removed " + ((itemMeta && (itemMeta.name || itemMeta.phone)) || norm) + " from Unwanted List.");
@@ -2416,6 +2706,118 @@
       renderContacts();
     });
 
+    if (els.alphaIndexBar) {
+      var draggingAlpha = false;
+      var lastAlphaLetter = "";
+
+      var handleAlphaPointer = function (clientX, clientY, smooth) {
+        var hit = document.elementFromPoint(clientX, clientY);
+        if (!hit || !els.alphaIndexBar.contains(hit)) return;
+        var btn = hit.closest ? hit.closest(".alpha-index-item") : hit;
+        if (!btn) return;
+        var letter = btn.getAttribute("data-index-letter");
+        if (!letter || (draggingAlpha && letter === lastAlphaLetter)) return;
+        lastAlphaLetter = letter;
+        highlightAlphaLetter(letter, false);
+        jumpToContactLetter(letter, smooth);
+      };
+
+      els.alphaIndexBar.addEventListener("pointerdown", function (e) {
+        draggingAlpha = true;
+        lastAlphaLetter = "";
+        if (els.alphaIndexBar.setPointerCapture) {
+          try { els.alphaIndexBar.setPointerCapture(e.pointerId); } catch (_err) {}
+        }
+        handleAlphaPointer(e.clientX, e.clientY, true);
+      });
+
+      els.alphaIndexBar.addEventListener("pointermove", function (e) {
+        if (!draggingAlpha) return;
+        handleAlphaPointer(e.clientX, e.clientY, false);
+      });
+
+      var endAlphaDrag = function () {
+        if (!draggingAlpha) return;
+        draggingAlpha = false;
+        highlightAlphaLetter(lastAlphaLetter, true);
+        lastAlphaLetter = "";
+      };
+
+      els.alphaIndexBar.addEventListener("pointerup", endAlphaDrag);
+      els.alphaIndexBar.addEventListener("pointercancel", endAlphaDrag);
+      els.alphaIndexBar.addEventListener("click", function (e) {
+        if (e.detail !== 0) return;
+        var btn = e.target && e.target.closest ? e.target.closest(".alpha-index-item") : null;
+        if (!btn) return;
+        var letter = btn.getAttribute("data-index-letter");
+        if (!letter) return;
+        highlightAlphaLetter(letter, true);
+        jumpToContactLetter(letter, true);
+      });
+    }
+
+    if (els.emergencyToggleBtn) {
+      els.emergencyToggleBtn.addEventListener("click", function () {
+        if ((state.contactSearchQuery || "").trim()) return;
+        state.emergencyExpanded = !state.emergencyExpanded;
+        renderEmergencySection("");
+      });
+    }
+
+    // Contacts Floating Dialpad Popup
+    var dialpadFab = els["dialpad-fab"];
+    var dialpadPopup = els["dialpad-popup"];
+    var dialpadClose = els["dialpad-close"];
+    var dialInput = els["dial-input"];
+
+    function setDialpadOpen(open) {
+      if (!dialpadPopup || !dialpadFab) return;
+      dialpadPopup.classList.toggle("open", open);
+      dialpadPopup.setAttribute("aria-hidden", open ? "false" : "true");
+      dialpadFab.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    if (dialpadFab && dialpadPopup) {
+      dialpadFab.addEventListener("click", function () {
+        setDialpadOpen(!dialpadPopup.classList.contains("open"));
+      });
+    }
+
+    if (dialpadClose) {
+      dialpadClose.addEventListener("click", function () {
+        setDialpadOpen(false);
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && dialpadPopup && dialpadPopup.classList.contains("open")) {
+        setDialpadOpen(false);
+      }
+    });
+
+    if (dialpadPopup && dialInput) {
+      dialpadPopup.querySelectorAll(".dial-key").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          dialInput.value += btn.dataset.val;
+        });
+      });
+
+      if (els["dial-backspace"]) {
+        els["dial-backspace"].addEventListener("click", function () {
+          dialInput.value = dialInput.value.slice(0, -1);
+        });
+      }
+
+      if (els["dial-call-btn"]) {
+        els["dial-call-btn"].addEventListener("click", function () {
+          var num = dialInput.value.replace(/[^\d+*#]/g, "");
+          if (!num) return;
+          // Opens your phone's real dialer prefilled with the number (no extra permission needed)
+          global.location.href = "tel:" + num;
+        });
+      }
+    }
+
     els.addContactToggleBtn.addEventListener("click", function () {
       openContactFormModal(null);
     });
@@ -2430,6 +2832,13 @@
       if (e.target === els.contactFormModal) closeContactFormModal();
     });
 
+    if (els.contactFormEmergencyBtn) {
+      els.contactFormEmergencyBtn.addEventListener("click", function () {
+        var current = Boolean(els.contactFormEmergencyToggle && els.contactFormEmergencyToggle.checked);
+        syncEmergencyBarUI(!current);
+      });
+    }
+
     els.contactModalForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       var name = els.contactFormName.value.trim();
@@ -2437,9 +2846,11 @@
       var email = els.contactFormEmail.value.trim();
       var label = els.contactFormLabel.value;
       var notes = els.contactFormNotes.value.trim();
+      var isEmergency = Boolean(els.contactFormEmergencyToggle && els.contactFormEmergencyToggle.checked);
       if (!name || !phone) return;
 
       var newId = Storage.normalizeCallerId(phone);
+      var contactsPlugin = Storage.getNativeContactsPlugin();
 
       if (state.editingContactId) {
         var oldId = state.editingContactId;
@@ -2450,20 +2861,61 @@
           showToast("Another contact already uses that phone number.");
           return;
         }
+        var existingContact = state.meta.contacts.find(function (c) {
+          return c.id === oldId;
+        });
+        var nativeId = existingContact ? String(existingContact.nativeId || "") : "";
+        var nativeSaveWarn = false;
+
+        if (contactsPlugin && typeof contactsPlugin.save === "function") {
+          try {
+            var updatedNative = await contactsPlugin.save({
+              contact: Storage.buildNativeContactPayload(
+                { name: name, phone: phone, email: email, label: label, notes: notes },
+                nativeId
+              )
+            });
+            if (updatedNative && updatedNative.id) {
+              nativeId = String(updatedNative.id);
+            }
+          } catch (_saveErr) {
+            nativeSaveWarn = true;
+          }
+        }
+
+        var preservedFavorite = Boolean(existingContact && existingContact.isFavorite);
+        var preservedBlocked = Boolean(
+          (existingContact && existingContact.isBlocked) ||
+          Storage.isBlockedCaller(state.meta.blockedList, oldId)
+        );
+        var preservedUnwanted = Boolean(
+          !preservedBlocked && (
+            (existingContact && existingContact.isUnwanted) ||
+            Storage.isUnwantedCaller(state.meta.unwantedList, oldId)
+          )
+        );
+
         state.meta.contacts = state.meta.contacts.map(function (c) {
           if (c.id !== oldId) return c;
           return Storage.sanitizeContact({
             id: newId,
+            nativeId: nativeId,
             name: name,
             phone: phone,
             email: email,
             label: label,
             notes: notes,
+            isEmergency: isEmergency,
+            isFavorite: preservedFavorite,
+            isBlocked: preservedBlocked,
+            isUnwanted: preservedUnwanted,
+            builtIn: Boolean(c.builtIn),
             createdAt: c.createdAt
           });
         });
 
         if (oldId !== newId) {
+          Storage.removeContactMetadata(oldId, "");
           if (state.meta.senderCounts && state.meta.senderCounts[oldId]) {
             state.meta.senderCounts[newId] =
               (state.meta.senderCounts[newId] || 0) + state.meta.senderCounts[oldId];
@@ -2473,14 +2925,36 @@
             state.meta.interactions[newId] = state.meta.interactions[oldId];
             delete state.meta.interactions[oldId];
           }
+          state.meta.blockedList = (state.meta.blockedList || []).map(function (b) {
+            return Storage.normalizeCallerId(b.id || b.phone) === oldId
+              ? Object.assign({}, b, { id: newId, name: name, phone: phone })
+              : b;
+          });
+          state.meta.unwantedList = (state.meta.unwantedList || []).map(function (u) {
+            return Storage.normalizeCallerId(u.id || u.phone) === oldId
+              ? Object.assign({}, u, { id: newId, name: name, phone: phone })
+              : u;
+          });
           if (state.selectedCallerId === oldId) state.selectedCallerId = newId;
           if (state.activeContactId === oldId) state.activeContactId = newId;
         }
 
+        Storage.upsertContactMetadata(newId, nativeId, {
+          isEmergency: isEmergency,
+          isFavorite: preservedFavorite,
+          isBlocked: preservedBlocked,
+          isUnwanted: preservedUnwanted,
+          notes: notes
+        });
+
         await Storage.saveMeta(state.meta);
         closeContactFormModal();
         renderAll();
-        showToast("Updated contact: " + name);
+        showToast(
+          nativeSaveWarn
+            ? "Updated locally (device contacts permission needed to sync)."
+            : "Updated contact: " + name
+        );
       } else {
         var exists = state.meta.contacts.some(function (c) {
           return c.id === newId;
@@ -2489,21 +2963,55 @@
           showToast("A contact with that phone number already exists.");
           return;
         }
+        var createdNativeId = "";
+        var createdNativeWarn = false;
+        if (contactsPlugin && typeof contactsPlugin.save === "function") {
+          try {
+            var createdNative = await contactsPlugin.save({
+              contact: Storage.buildNativeContactPayload(
+                { name: name, phone: phone, email: email, label: label, notes: notes },
+                ""
+              )
+            });
+            if (createdNative && createdNative.id) {
+              createdNativeId = String(createdNative.id);
+            }
+          } catch (_createErr) {
+            createdNativeWarn = true;
+          }
+        }
         var created = Storage.sanitizeContact({
           id: newId,
+          nativeId: createdNativeId,
           name: name,
           phone: phone,
           email: email,
           label: label,
           notes: notes,
+          isEmergency: isEmergency,
+          isFavorite: false,
+          isBlocked: false,
+          isUnwanted: false,
+          builtIn: false,
           createdAt: Date.now()
+        });
+        Storage.upsertContactMetadata(newId, createdNativeId, {
+          isEmergency: isEmergency,
+          isFavorite: false,
+          isBlocked: false,
+          isUnwanted: false,
+          notes: notes
         });
         state.meta.contacts.unshift(created);
         state.selectedCallerId = created.id;
         await Storage.saveMeta(state.meta);
         closeContactFormModal();
         renderAll();
-        showToast("Saved contact: " + name);
+        showToast(
+          createdNativeWarn
+            ? "Saved locally (device contacts permission needed to sync)."
+            : "Saved contact: " + name
+        );
       }
     });
 
@@ -2517,12 +3025,22 @@
       var removed = (state.meta.contacts || []).find(function (c) {
         return c.id === delId;
       });
+      var contactsPlugin = Storage.getNativeContactsPlugin();
+      var nativeDeleteWarn = false;
+      if (removed && removed.nativeId && contactsPlugin && typeof contactsPlugin.remove === "function") {
+        try {
+          await contactsPlugin.remove({ id: removed.nativeId });
+        } catch (_delErr) {
+          nativeDeleteWarn = true;
+        }
+      }
+      Storage.removeContactMetadata(delId, removed && removed.nativeId);
       state.meta.contacts = (state.meta.contacts || []).filter(function (c) {
         return c.id !== delId;
       });
       if (state.selectedCallerId === delId) {
         state.meta.contacts = sortContactsList(state.meta.contacts);
-      state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
+        state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
       }
       if (state.activeContactId === delId) {
         closeContactDetail();
@@ -2530,7 +3048,11 @@
       closeConfirmDeleteModal();
       await Storage.saveMeta(state.meta);
       renderAll();
-      showToast("Deleted contact" + (removed ? ": " + removed.name : ""));
+      showToast(
+        nativeDeleteWarn
+          ? "Removed locally (could not delete from device contacts)."
+          : "Deleted contact" + (removed ? ": " + removed.name : "")
+      );
     });
 
     els.closeContactDetailBtn.addEventListener("click", closeContactDetail);
@@ -2744,6 +3266,29 @@
     els.resetAllDataBtn.addEventListener("click", handleResetAll);
   }
 
+  async function syncContactsFromDevice() {
+    var contactsPlugin = Storage.getNativeContactsPlugin();
+    if (!contactsPlugin) return;
+    try {
+      var res = await contactsPlugin.find({ fields: ["*"], multiple: true });
+      var deviceContacts = res && Array.isArray(res.contacts) ? res.contacts : [];
+      var merged = Storage.mergeNativeContacts(deviceContacts, state.meta);
+      state.meta.contacts = merged.contacts;
+      state.meta.blockedList = merged.blockedList;
+      state.meta.unwantedList = merged.unwantedList;
+      if (!state.selectedCallerId || !findContactByNumber(state.selectedCallerId)) {
+        state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
+      }
+      await Storage.saveMeta(state.meta);
+      renderAll();
+    } catch (err) {
+      var code = err && err.code ? String(err.code) : "";
+      if (code === "OS-PLUG-CONT-0020") {
+        showToast("Contacts permission denied — showing local contacts.");
+      }
+    }
+  }
+
   async function init() {
     cacheElements();
     updateStatusClock();
@@ -2759,6 +3304,9 @@
     renderSettings();
     renderAll();
     bindEvents();
+
+    // On native Android/iOS, sync real device contacts (graceful localStorage fallback on web)
+    await syncContactsFromDevice();
 
     if ("serviceWorker" in navigator && (global.location.protocol === "http:" || global.location.protocol === "https:")) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});

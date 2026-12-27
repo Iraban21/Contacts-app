@@ -1,6 +1,6 @@
 {
-  "name": "Visual Voicemail — Auto-Prompt & Recorder",
-  "short_name": "Voicemail",
+  "name": "Contacts",
+  "short_name": "Contacts",
   "description": "Interactive voicemail app with 3-attempt Press 1 prompt gate, caller-only voice recording, 2 messages per caller, and 10 total capacity.",
   "start_url": "./index.html",
   "scope": "./",

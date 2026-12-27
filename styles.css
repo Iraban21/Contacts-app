@@ -10,6 +10,8 @@
   --device-bezel-border: #ddd6fe;
   --ios-bg: #ffffff;
   --ios-surface: #f5f3ff;
+  --card-bg: #f5f3ff;
+  --text-color: #1e1b2e;
   --ios-surface-expanded: #ffffff;
   --ios-surface-2: #ede9fe;
   --ios-input-bg: #ffffff;
@@ -69,6 +71,8 @@
   --device-bezel-border: #2e2246;
   --ios-bg: #0f0a1a;
   --ios-surface: #1a1229;
+  --card-bg: #1e1b2e;
+  --text-color: #f5f3ff;
   --ios-surface-expanded: #241a38;
   --ios-surface-2: #2f2347;
   --ios-input-bg: #140e21;
@@ -202,8 +206,8 @@ textarea:focus-visible {
 
 /* Status Bar & Dynamic Island */
 .ios-statusbar {
-  height: 46px;
-  padding: 10px 22px 4px;
+  height: 34px;
+  padding: 2px 18px 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -335,7 +339,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  padding: 6px 14px 2px;
+  padding: 2px 16px 0;
   flex-shrink: 0;
 }
 
@@ -409,8 +413,8 @@ textarea:focus-visible {
   background: var(--ios-surface);
   color: var(--ios-text);
   border-radius: 999px;
-  padding: 4px 10px;
-  min-height: 30px;
+  padding: 2px 9px;
+  min-height: 26px;
   font-size: 11px;
   font-weight: 600;
   display: inline-flex;
@@ -528,11 +532,12 @@ textarea:focus-visible {
 }
 
 .tab-view {
+  position: relative;
   display: none;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding: 4px 0 0;
+  padding: 0;
 }
 
 .tab-view.active {
@@ -591,28 +596,36 @@ textarea:focus-visible {
 }
 
 .ios-nav-header {
-  padding: 6px 0 12px;
+  padding: 0 0 6px;
   border-bottom: 1px solid var(--ios-border);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .nav-title-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .ios-nav-header h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: 26px;
+  line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
 
 .nav-subtitle {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.2;
   color: var(--ios-text-muted);
+}
+
+.ios-nav-header .text-btn {
+  min-height: 32px;
+  padding: 4px 6px;
 }
 
 .text-btn {
@@ -637,6 +650,455 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Floating Dialpad FAB & Pop-out Panel (Contacts Tab) */
+/* Collapsible Built-in Emergency Mini-Section & Left A–Z Quick-Jump Bar */
+.contacts-scroll-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#view-contacts .tab-scroll-body {
+  padding: 0 12px 92px 32px;
+}
+
+.alpha-index-bar {
+  position: absolute;
+  top: 6px;
+  bottom: 8px;
+  left: 4px;
+  z-index: 16;
+  width: 22px;
+  padding: 2px 0;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-theme="dark"] .alpha-index-bar {
+  background: rgba(167, 139, 250, 0.09);
+}
+
+.alpha-index-item {
+  flex: 1;
+  min-height: 0;
+  width: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ios-accent-text);
+  font-family: var(--font-sans);
+  font-size: clamp(8px, 1.3vh, 10px);
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.1s ease;
+}
+
+.alpha-index-item.empty {
+  opacity: 0.3;
+  color: var(--ios-text-muted);
+}
+
+.alpha-index-item.active {
+  background: #7c3aed;
+  color: #ffffff;
+  transform: scale(1.14);
+}
+
+[data-theme="dark"] .alpha-index-item.active {
+  background: #a78bfa;
+  color: #0f0a1a;
+}
+
+.contact-group-header {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--ios-accent-text);
+  padding: 6px 4px 2px;
+  margin-top: 4px;
+  border-bottom: 1px solid var(--ios-border);
+}
+
+.contact-group-header:first-child {
+  margin-top: 0;
+}
+
+.contact-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.contact-title-wrap .row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-fav-star {
+  flex-shrink: 0;
+  color: var(--ios-gold);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.emergency-mini-section {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(220, 38, 38, 0.24);
+  background: var(--ios-surface);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .emergency-mini-section {
+  border-color: rgba(255, 90, 82, 0.3);
+}
+
+.emergency-section-header {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: none;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08), rgba(124, 58, 237, 0.09));
+  color: var(--ios-text);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[data-theme="dark"] .emergency-section-header {
+  background: linear-gradient(135deg, rgba(255, 90, 82, 0.14), rgba(139, 92, 246, 0.14));
+}
+
+.emergency-section-header:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.emergency-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.emergency-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.emergency-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+}
+
+.emergency-count-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--quota-limit-bg);
+  color: var(--quota-limit-text);
+}
+
+.emergency-chevron {
+  font-size: 15px;
+  color: var(--ios-text-muted);
+  transition: transform 0.18s ease;
+}
+
+.emergency-section-header[aria-expanded="true"] .emergency-chevron {
+  transform: rotate(180deg);
+}
+
+.emergency-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ios-border);
+}
+
+.emergency-list.hidden {
+  display: none;
+}
+
+.emergency-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ios-border);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.emergency-row:last-child {
+  border-bottom: none;
+}
+
+.emergency-row:hover {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.emergency-row-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.emergency-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.emergency-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ios-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emergency-source-pill {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+}
+
+.emergency-source-pill.built-in {
+  background: var(--quota-limit-bg);
+  color: var(--quota-limit-text);
+}
+
+.emergency-source-pill.personal {
+  background: var(--pill-bg);
+  color: var(--pill-text);
+}
+
+.emergency-row-actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.emergency-row-number {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quota-limit-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.call-chip-btn.emergency-edit-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--pill-bg);
+  color: var(--pill-text);
+}
+
+.call-chip-btn.emergency-call-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--quota-limit-bg);
+  color: var(--quota-limit-text);
+}
+
+/* Add bottom padding to your contacts list so the last contact isn't covered */
+.contacts-list,
+#contacts-list {
+  padding-bottom: 92px;
+}
+
+/* Floating square button pinned to bottom-right inside Contacts (above bottom nav) */
+.dialpad-fab {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: none;
+  background: #7c3aed;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.45);
+  cursor: pointer;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.dialpad-fab svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.dialpad-fab:active {
+  transform: scale(0.94);
+}
+
+/* Pop-out dialpad card above the square button */
+.dialpad-popup {
+  position: absolute;
+  right: 20px;
+  bottom: 86px;
+  width: 268px;
+  max-width: calc(100% - 32px);
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card-bg, #1e1b2e);
+  color: var(--text-color, #ffffff);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 19;
+  opacity: 0;
+  transform: translateY(16px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dialpad-popup.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.dialpad-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+#dialpad-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.dialpad-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+#dial-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  text-align: center;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.15);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+#dial-input::placeholder {
+  color: var(--ios-text-muted);
+  font-size: 15px;
+}
+
+#dial-backspace {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.dialpad-fab:focus-visible,
+#dialpad-close:focus-visible,
+#dial-backspace:focus-visible,
+.dial-key:focus-visible,
+.dial-call-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dialpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dial-key {
+  padding: 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.2);
+  color: inherit;
+  cursor: pointer;
+}
+
+.dial-key:active {
+  background: rgba(139, 92, 246, 0.38);
+}
+
+.dial-call-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: #ffffff;
+  cursor: pointer;
 }
 
 .vm-card {
@@ -1470,7 +1932,7 @@ textarea:focus-visible {
 
 /* Contacts-First Search, Badges, Profile Actions & Unwanted */
 .search-bar-wrap {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .ios-search-input {
@@ -1479,9 +1941,9 @@ textarea:focus-visible {
   color: var(--ios-text);
   border: 1px solid var(--ios-border);
   border-radius: 12px;
-  padding: 10px 13px;
+  padding: 7px 12px;
   font-size: 13.5px;
-  min-height: 42px;
+  min-height: 38px;
 }
 
 .ios-search-input::placeholder {
@@ -1524,6 +1986,11 @@ textarea:focus-visible {
   border-radius: 999px;
   background: var(--pill-bg);
   color: var(--pill-text);
+}
+
+.label-pill.emergency-pill {
+  background: var(--quota-limit-bg);
+  color: var(--quota-limit-text);
 }
 
 .contact-title-line {
@@ -1576,7 +2043,20 @@ textarea:focus-visible {
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.profile-action-btn.fav-btn.active {
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.72);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+[data-theme="dark"] .profile-action-btn.fav-btn.active {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.72);
+  background: rgba(251, 191, 36, 0.16);
 }
 
 .profile-action-btn.warn {
@@ -1595,7 +2075,7 @@ textarea:focus-visible {
   gap: 9px;
 }
 
-.contact-modal-form input,
+.contact-modal-form input:not([type="checkbox"]),
 .contact-modal-form textarea {
   width: 100%;
   background: var(--ios-input-bg);
@@ -1614,6 +2094,41 @@ textarea:focus-visible {
   font-size: 13px;
   font-weight: 600;
   color: var(--ios-text-secondary);
+}
+
+.emergency-bar-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(220, 38, 38, 0.15);
+  border: 1.5px solid #ef4444;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #ef4444;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+
+.emergency-bar-btn.active {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.emergency-bar-btn:active {
+  transform: scale(0.985);
+}
+
+.emergency-bar-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .ios-primary-btn.danger-fill {

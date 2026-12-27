@@ -1,4 +1,4 @@
-const CACHE_NAME = "voicemail-pwa-v11";
+const CACHE_NAME = "voicemail-pwa-v27";
 const ASSETS = [
   "./",
   "./index.html",

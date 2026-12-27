@@ -1,0 +1,27 @@
+{
+  "name": "iphone-voicemail-app",
+  "version": "1.0.0",
+  "description": "A Contacts-first mobile & PWA application featuring full Contact CRUD, Active Number conversation tracking, automatic Spam Detection & Auto-Block, an Unwanted List with auto-reject, and an interactive **\"Press 1\"** caller-only voicemail system.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Iraban21/Sara.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Iraban21/Sara/issues"
+  },
+  "homepage": "https://github.com/Iraban21/Sara#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/contacts": "^2.0.1",
+    "@capacitor/core": "^9.2.1"
+  }
+}

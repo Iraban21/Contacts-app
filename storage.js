@@ -17,57 +17,219 @@
   var BLOCKED_LIST_STORAGE_KEY = "voicemail_blocked_list_v1";
   var BLOCKED_LOGS_STORAGE_KEY = "voicemail_blocked_logs_v1";
   var CALL_HISTORY_STORAGE_KEY = "voicemail_call_history_v1";
+  var CONTACT_METADATA_STORAGE_KEY = "voicemail_contact_meta_v1";
+  var RESET_FLAG_KEY = "contacts_reset_v1";
 
-  var DEFAULT_CONTACTS = [
+  var DATA_KEYS_TO_CLEAR = [
+    STARRED_STORAGE_KEY,
+    CONTACTS_STORAGE_KEY,
+    INTERACTIONS_STORAGE_KEY,
+    UNWANTED_STORAGE_KEY,
+    BLOCKED_LIST_STORAGE_KEY,
+    BLOCKED_LOGS_STORAGE_KEY,
+    CALL_HISTORY_STORAGE_KEY
+  ];
+
+  // Built-in India emergency & helpline contacts (rendered in dedicated collapsible Emergency mini-section)
+  var EMERGENCY_CONTACTS = [
     {
-      id: "14155550142",
-      name: "Maya Lin",
-      phone: "+1 (415) 555-0142",
-      email: "maya.lin@example.com",
-      label: "Work",
-      notes: "Product lead — call back before 5 PM"
-    },
-    {
-      id: "14155550198",
-      name: "Alex Rivera",
-      phone: "+1 (415) 555-0198",
-      email: "alex.r@example.com",
-      label: "Personal",
-      notes: "Weekend hiking group"
-    },
-    {
-      id: "12125550115",
-      name: "Jordan Patel",
-      phone: "+1 (212) 555-0115",
-      email: "jordan.patel@example.com",
-      label: "Work",
-      notes: "NY office partner"
-    },
-    {
-      id: "13105550164",
-      name: "Elena Brooks",
-      phone: "+1 (310) 555-0164",
+      id: "112",
+      name: "National Emergency (All-in-One)",
+      phone: "112",
       email: "",
-      label: "Personal",
-      notes: ""
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
     },
     {
-      id: "16505550181",
-      name: "Noah Kim",
-      phone: "+1 (650) 555-0181",
-      email: "noah.kim@example.com",
-      label: "Other",
-      notes: "Building maintenance"
-    },
-    {
-      id: "12065550137",
-      name: "Chloe Davis",
-      phone: "+1 (206) 555-0137",
+      id: "100",
+      name: "Police",
+      phone: "100",
       email: "",
-      label: "Personal",
-      notes: ""
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "101",
+      name: "Fire Brigade",
+      phone: "101",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "102",
+      name: "Ambulance",
+      phone: "102",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "108",
+      name: "Medical Emergency / Ambulance",
+      phone: "108",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1091",
+      name: "Women Helpline",
+      phone: "1091",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "181",
+      name: "Women in Distress / Domestic Abuse",
+      phone: "181",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1098",
+      name: "Child Helpline",
+      phone: "1098",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1930",
+      name: "Cyber Crime Helpline",
+      phone: "1930",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "14567",
+      name: "Senior Citizen Helpline",
+      phone: "14567",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1915",
+      name: "National Consumer Helpline",
+      phone: "1915",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "139",
+      name: "Railway Helpline / Enquiry",
+      phone: "139",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1033",
+      name: "Road Accident / Highway Emergency",
+      phone: "1033",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1906",
+      name: "LPG Gas Leak Emergency",
+      phone: "1906",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1070",
+      name: "Disaster Management (State)",
+      phone: "1070",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
+    },
+    {
+      id: "1077",
+      name: "Disaster Management (District)",
+      phone: "1077",
+      email: "",
+      label: "Emergency",
+      notes: "Built-in India emergency & helpline number",
+      isEmergency: true,
+      builtIn: true
     }
   ];
+
+  function stripBuiltInEmergencyContacts(list) {
+    var emergencyIds = {};
+    EMERGENCY_CONTACTS.forEach(function (ec) {
+      emergencyIds[normalizeCallerId(ec.id || ec.phone)] = true;
+    });
+    return (list || []).filter(function (c) {
+      if (!c) return false;
+      var normId = normalizeCallerId(c.id || c.phone);
+      return !(Boolean(c.isEmergency) && Boolean(c.builtIn) && emergencyIds[normId]);
+    });
+  }
+
+  function needsOneTimeReset() {
+    try {
+      return Boolean(global.localStorage) && global.localStorage.getItem(RESET_FLAG_KEY) !== "true";
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function clearStoredDataKeys() {
+    try {
+      if (!global.localStorage) return;
+      DATA_KEYS_TO_CLEAR.forEach(function (key) {
+        global.localStorage.removeItem(key);
+      });
+    } catch (_e) {}
+  }
+
+  function markOneTimeResetDone() {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(RESET_FLAG_KEY, "true");
+      }
+    } catch (_e) {}
+  }
 
   var COMMUNITY_SPAM_NUMBERS = [
     "18005559999",
@@ -165,26 +327,312 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  function getContactLetterGroup(name) {
+    var trimmed = String(name || "").trim();
+    if (!trimmed) return "#";
+    var ch = trimmed.charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(ch) ? ch : "#";
+  }
+
+  function sortContactsAlphabetically(contacts) {
+    return (contacts || []).slice().sort(function (a, b) {
+      var nameA = String((a && a.name) || "").trim();
+      var nameB = String((b && b.name) || "").trim();
+      var groupA = getContactLetterGroup(nameA);
+      var groupB = getContactLetterGroup(nameB);
+      if (groupA !== groupB) {
+        if (groupA === "#") return 1;
+        if (groupB === "#") return -1;
+        return groupA.localeCompare(groupB);
+      }
+      return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
+    });
+  }
+
   function sanitizeContact(c) {
     var phone = String((c && c.phone) || "").trim();
     var id = normalizeCallerId((c && c.id) || phone);
-    var label = c && (c.label === "Work" || c.label === "Personal" || c.label === "Other")
+    var label = c && (
+      c.label === "Work" ||
+      c.label === "Personal" ||
+      c.label === "Other" ||
+      c.label === "Emergency"
+    )
       ? c.label
       : "Personal";
     return {
       id: id,
+      nativeId: String((c && c.nativeId) || "").trim(),
       name: String((c && c.name) || "Unknown").trim(),
       phone: phone || id,
       email: String((c && c.email) || "").trim(),
       label: label,
       notes: String((c && c.notes) || "").trim(),
+      isEmergency: Boolean(c && c.isEmergency),
+      isFavorite: Boolean(c && c.isFavorite),
+      isBlocked: Boolean(c && c.isBlocked),
+      isUnwanted: Boolean(c && c.isUnwanted),
+      builtIn: Boolean(c && c.builtIn),
       createdAt: Number((c && c.createdAt) || Date.now())
+    };
+  }
+
+  function loadContactMetadata() {
+    var raw = lsGetJson(CONTACT_METADATA_STORAGE_KEY, {});
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  }
+
+  function saveContactMetadata(map) {
+    lsSetJson(CONTACT_METADATA_STORAGE_KEY, map && typeof map === "object" ? map : {});
+  }
+
+  function getContactMetadataEntry(map, normId, nativeId) {
+    var store = map && typeof map === "object" ? map : {};
+    var nativeKey = nativeId ? "native:" + String(nativeId).trim() : "";
+    if (normId && store[normId]) return store[normId];
+    if (nativeKey && store[nativeKey]) return store[nativeKey];
+    if (normId && /^\d{10,}$/.test(normId)) {
+      var tail = normId.slice(-10);
+      if (store[tail]) return store[tail];
+      var keys = Object.keys(store);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (/^\d{10,}$/.test(k) && k.slice(-10) === tail) {
+          return store[k];
+        }
+      }
+    }
+    return null;
+  }
+
+  function upsertContactMetadata(normId, nativeId, patch) {
+    var store = loadContactMetadata();
+    var idKey = normId ? normalizeCallerId(normId) : "";
+    var nativeKey = nativeId ? "native:" + String(nativeId).trim() : "";
+    var existing = getContactMetadataEntry(store, idKey, nativeId) || {};
+    var next = {
+      isEmergency: typeof patch.isEmergency === "boolean" ? patch.isEmergency : Boolean(existing.isEmergency),
+      isFavorite: typeof patch.isFavorite === "boolean" ? patch.isFavorite : Boolean(existing.isFavorite),
+      isBlocked: typeof patch.isBlocked === "boolean" ? patch.isBlocked : Boolean(existing.isBlocked),
+      isUnwanted: typeof patch.isUnwanted === "boolean" ? patch.isUnwanted : Boolean(existing.isUnwanted),
+      notes: typeof patch.notes === "string" ? patch.notes : String(existing.notes || ""),
+      updatedAt: Date.now()
+    };
+    if (idKey) store[idKey] = next;
+    if (nativeKey) store[nativeKey] = next;
+    saveContactMetadata(store);
+    return next;
+  }
+
+  function removeContactMetadata(normId, nativeId) {
+    var store = loadContactMetadata();
+    var idKey = normId ? normalizeCallerId(normId) : "";
+    var nativeKey = nativeId ? "native:" + String(nativeId).trim() : "";
+    if (idKey && store[idKey]) delete store[idKey];
+    if (nativeKey && store[nativeKey]) delete store[nativeKey];
+    saveContactMetadata(store);
+  }
+
+  function getNativeContactsPlugin() {
+    var cap = global.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) {
+      return null;
+    }
+    var plugins = cap.Plugins || {};
+    var plugin = plugins.Contacts || null;
+    if (!plugin || typeof plugin.find !== "function") {
+      return null;
+    }
+    return plugin;
+  }
+
+  function mapNativePhoneLabel(typeStr) {
+    var lower = String(typeStr || "").toLowerCase();
+    if (lower.indexOf("work") !== -1) return "Work";
+    if (lower.indexOf("other") !== -1) return "Other";
+    return "Personal";
+  }
+
+  function pickPreferredField(fields) {
+    if (!Array.isArray(fields) || fields.length === 0) return null;
+    for (var i = 0; i < fields.length; i++) {
+      if (fields[i] && fields[i].pref && String(fields[i].value || "").trim()) {
+        return fields[i];
+      }
+    }
+    for (var j = 0; j < fields.length; j++) {
+      if (fields[j] && String(fields[j].value || "").trim()) {
+        return fields[j];
+      }
+    }
+    return null;
+  }
+
+  function buildNativeContactPayload(contactData, nativeId) {
+    var cleanName = String((contactData && contactData.name) || "").trim();
+    var parts = cleanName.split(/\s+/).filter(Boolean);
+    var givenName = parts[0] || cleanName;
+    var familyName = parts.length > 1 ? parts.slice(1).join(" ") : "";
+    var label = (contactData && contactData.label) || "Personal";
+    var phoneType = label === "Work" ? "work" : label === "Other" ? "other" : "mobile";
+    var emailVal = String((contactData && contactData.email) || "").trim();
+    var payload = {
+      displayName: cleanName,
+      name: {
+        formatted: cleanName,
+        givenName: givenName,
+        familyName: familyName
+      },
+      phoneNumbers: [
+        {
+          type: phoneType,
+          value: String((contactData && contactData.phone) || "").trim(),
+          pref: true
+        }
+      ],
+      emails: emailVal ? [{ type: phoneType, value: emailVal, pref: true }] : [],
+      note: String((contactData && contactData.notes) || "").trim()
+    };
+    if (nativeId) {
+      payload.id = String(nativeId);
+    }
+    return payload;
+  }
+
+  function mergeNativeContacts(deviceContacts, meta) {
+    var metaStore = loadContactMetadata();
+    var existingByNorm = {};
+    var existingLocal = Array.isArray(meta && meta.contacts) ? meta.contacts : [];
+    existingLocal.forEach(function (lc) {
+      if (!lc) return;
+      var nid = normalizeCallerId(lc.id || lc.phone);
+      existingByNorm[nid] = lc;
+    });
+
+    var blockedList = Array.isArray(meta && meta.blockedList) ? meta.blockedList : [];
+    var unwantedList = Array.isArray(meta && meta.unwantedList) ? meta.unwantedList : [];
+    var mergedByNorm = {};
+
+    (deviceContacts || []).forEach(function (dc) {
+      if (!dc) return;
+      var primaryPhone = pickPreferredField(dc.phoneNumbers);
+      var phone = primaryPhone ? String(primaryPhone.value || "").trim() : "";
+      if (!phone) return;
+
+      var normId = normalizeCallerId(phone);
+      var nativeId = String(dc.id || "").trim();
+      var primaryEmail = pickPreferredField(dc.emails);
+      var email = primaryEmail ? String(primaryEmail.value || "").trim() : "";
+
+      var structuredName = "";
+      if (dc.name) {
+        structuredName =
+          String(dc.name.formatted || "").trim() ||
+          [dc.name.givenName, dc.name.middleName, dc.name.familyName]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+      }
+      var displayName =
+        String(dc.displayName || "").trim() ||
+        structuredName ||
+        String(dc.nickname || "").trim() ||
+        phone;
+
+      var prevLocal = existingByNorm[normId] || null;
+      var appMeta = getContactMetadataEntry(metaStore, normId, nativeId) || {};
+      var isEmergency =
+        typeof appMeta.isEmergency === "boolean"
+          ? appMeta.isEmergency
+          : Boolean(prevLocal && prevLocal.isEmergency);
+      var isFavorite =
+        typeof appMeta.isFavorite === "boolean"
+          ? appMeta.isFavorite
+          : Boolean(prevLocal && prevLocal.isFavorite);
+      var isBlocked = Boolean(
+        appMeta.isBlocked ||
+        (prevLocal && prevLocal.isBlocked) ||
+        isBlockedCaller(blockedList, normId)
+      );
+      var isUnwanted = Boolean(
+        !isBlocked && (
+          appMeta.isUnwanted ||
+          (prevLocal && prevLocal.isUnwanted) ||
+          isUnwantedCaller(unwantedList, normId)
+        )
+      );
+      var noteVal =
+        typeof appMeta.notes === "string" && appMeta.notes
+          ? appMeta.notes
+          : (prevLocal && prevLocal.notes ? prevLocal.notes : String(dc.note || "").trim());
+
+      var merged = sanitizeContact({
+        id: normId,
+        nativeId: nativeId,
+        name: displayName,
+        phone: phone,
+        email: email,
+        label: mapNativePhoneLabel(primaryPhone.type),
+        notes: noteVal,
+        isEmergency: isEmergency,
+        isFavorite: isFavorite,
+        isBlocked: isBlocked,
+        isUnwanted: isUnwanted,
+        builtIn: false,
+        createdAt: prevLocal ? prevLocal.createdAt : Date.now()
+      });
+
+      // Keep app-only metadata map updated for both normalized phone ID and native ID
+      upsertContactMetadata(normId, nativeId, {
+        isEmergency: merged.isEmergency,
+        isFavorite: merged.isFavorite,
+        isBlocked: merged.isBlocked,
+        isUnwanted: merged.isUnwanted,
+        notes: merged.notes
+      });
+
+      // Ensure blocked/unwanted arrays reflect preserved app flags
+      if (merged.isBlocked && !isBlockedCaller(blockedList, normId)) {
+        blockedList.push({ id: normId, name: merged.name, phone: merged.phone, addedAt: Date.now() });
+      }
+      if (merged.isUnwanted && !isUnwantedCaller(unwantedList, normId)) {
+        unwantedList.push({ id: normId, name: merged.name, phone: merged.phone, addedAt: Date.now() });
+      }
+
+      if (!mergedByNorm[normId] || (merged.nativeId && !mergedByNorm[normId].nativeId)) {
+        mergedByNorm[normId] = merged;
+      }
+    });
+
+    // Preserve any local-only contacts that have no nativeId (e.g. created offline or before sync)
+    existingLocal.forEach(function (lc) {
+      if (!lc || lc.nativeId) return;
+      var nid = normalizeCallerId(lc.id || lc.phone);
+      if (!mergedByNorm[nid]) {
+        var appMeta = getContactMetadataEntry(metaStore, nid, "") || {};
+        mergedByNorm[nid] = sanitizeContact(Object.assign({}, lc, {
+          isEmergency: typeof appMeta.isEmergency === "boolean" ? appMeta.isEmergency : Boolean(lc.isEmergency),
+          isFavorite: typeof appMeta.isFavorite === "boolean" ? appMeta.isFavorite : Boolean(lc.isFavorite),
+          isBlocked: Boolean(appMeta.isBlocked || lc.isBlocked || isBlockedCaller(blockedList, nid)),
+          isUnwanted: Boolean(!appMeta.isBlocked && (appMeta.isUnwanted || lc.isUnwanted || isUnwantedCaller(unwantedList, nid)))
+        }));
+      }
+    });
+
+    var result = Object.keys(mergedByNorm).map(function (k) {
+      return mergedByNorm[k];
+    });
+    return {
+      contacts: sortContactsAlphabetically(result),
+      blockedList: blockedList,
+      unwantedList: unwantedList
     };
   }
 
   function cloneDefaults() {
     return {
-      contacts: DEFAULT_CONTACTS.map(sanitizeContact),
+      contacts: [],
+      emergencySplitV1: true,
       senderCounts: {},
       interactions: {},
       unwantedList: [],
@@ -429,28 +877,64 @@
   }
 
   async function initStorage() {
+    var shouldReset = needsOneTimeReset();
+    var currentTheme = getSavedTheme();
     try {
       dbInstance = await openDb();
+      var defaults = cloneDefaults();
+
+      if (shouldReset) {
+        clearStoredDataKeys();
+        await idbClear(dbInstance, STORE_MESSAGES);
+        await idbClear(dbInstance, STORE_META);
+        var freshReset = cloneDefaults();
+        freshReset.settings.theme = currentTheme;
+        await idbPut(dbInstance, STORE_META, freshReset, META_KEY);
+        memoryFallback = { messages: [], meta: freshReset };
+        markOneTimeResetDone();
+        return { messages: [], meta: freshReset };
+      }
+
       var meta = await idbGet(dbInstance, STORE_META, META_KEY);
       var messages = await idbGetAll(dbInstance, STORE_MESSAGES);
-      var defaults = cloneDefaults();
 
       if (!meta) {
         meta = defaults;
         var lsContacts = lsGetJson(CONTACTS_STORAGE_KEY, null);
         if (Array.isArray(lsContacts)) {
-          meta.contacts = lsContacts.map(sanitizeContact);
+          meta.contacts = sortContactsAlphabetically(
+            stripBuiltInEmergencyContacts(lsContacts.map(sanitizeContact))
+          );
         }
+        meta.emergencySplitV1 = true;
         meta.interactions = lsGetJson(INTERACTIONS_STORAGE_KEY, {}) || {};
         meta.unwantedList = lsGetJson(UNWANTED_STORAGE_KEY, []) || [];
         meta.blockedList = lsGetJson(BLOCKED_LIST_STORAGE_KEY, []) || [];
         meta.blockedLogs = lsGetJson(BLOCKED_LOGS_STORAGE_KEY, []) || [];
         meta.callHistory = lsGetJson(CALL_HISTORY_STORAGE_KEY, []) || [];
+        meta.settings.theme = currentTheme;
         await idbPut(dbInstance, STORE_META, meta, META_KEY);
       } else {
+        var metaNeedsSave = false;
+        var prevOrder = Array.isArray(meta.contacts)
+          ? meta.contacts.map(function (c) { return c && c.id; }).join("|")
+          : "";
         meta.contacts = Array.isArray(meta.contacts)
           ? meta.contacts.map(sanitizeContact)
-          : defaults.contacts;
+          : [];
+        if (!meta.emergencySplitV1) {
+          meta.contacts = stripBuiltInEmergencyContacts(meta.contacts);
+          meta.emergencySplitV1 = true;
+          metaNeedsSave = true;
+        }
+        meta.contacts = sortContactsAlphabetically(meta.contacts);
+        var nextOrder = meta.contacts.map(function (c) { return c && c.id; }).join("|");
+        if (prevOrder !== nextOrder) {
+          metaNeedsSave = true;
+        }
+        if (metaNeedsSave) {
+          await idbPut(dbInstance, STORE_META, meta, META_KEY);
+        }
         meta.senderCounts = meta.senderCounts || {};
         meta.interactions = meta.interactions || lsGetJson(INTERACTIONS_STORAGE_KEY, {}) || {};
         meta.unwantedList = Array.isArray(meta.unwantedList) ? meta.unwantedList : [];
@@ -463,7 +947,7 @@
           : (lsGetJson(CALL_HISTORY_STORAGE_KEY, []) || []);
         meta.recents = Array.isArray(meta.recents) ? meta.recents : [];
         meta.settings = Object.assign({}, defaults.settings, meta.settings || {});
-        meta.settings.theme = getSavedTheme();
+        meta.settings.theme = currentTheme;
         if (meta.settings.greetingText === LEGACY_DEFAULT_GREETING) {
           meta.settings.greetingText = defaults.greetingText;
         }
@@ -486,16 +970,25 @@
       return { messages: messages, meta: meta };
     } catch (_err) {
       var fallbackMeta = cloneDefaults();
+      fallbackMeta.settings.theme = currentTheme;
+      if (shouldReset) {
+        clearStoredDataKeys();
+        memoryFallback = { messages: [], meta: fallbackMeta };
+        markOneTimeResetDone();
+        return { messages: [], meta: fallbackMeta };
+      }
       var savedContacts = lsGetJson(CONTACTS_STORAGE_KEY, null);
       if (Array.isArray(savedContacts)) {
-        fallbackMeta.contacts = savedContacts.map(sanitizeContact);
+        fallbackMeta.contacts = sortContactsAlphabetically(
+          stripBuiltInEmergencyContacts(savedContacts.map(sanitizeContact))
+        );
       }
       fallbackMeta.interactions = lsGetJson(INTERACTIONS_STORAGE_KEY, {}) || {};
       fallbackMeta.unwantedList = lsGetJson(UNWANTED_STORAGE_KEY, []) || [];
       fallbackMeta.blockedList = lsGetJson(BLOCKED_LIST_STORAGE_KEY, []) || [];
       fallbackMeta.blockedLogs = lsGetJson(BLOCKED_LOGS_STORAGE_KEY, []) || [];
       fallbackMeta.callHistory = lsGetJson(CALL_HISTORY_STORAGE_KEY, []) || [];
-      fallbackMeta.settings.theme = getSavedTheme();
+      syncMetaMirrors(fallbackMeta);
       return {
         messages: memoryFallback.messages.slice(),
         meta: fallbackMeta
@@ -504,6 +997,9 @@
   }
 
   async function saveMeta(meta) {
+    if (meta && Array.isArray(meta.contacts)) {
+      meta.contacts = sortContactsAlphabetically(meta.contacts.map(sanitizeContact));
+    }
     syncMetaMirrors(meta);
     memoryFallback.meta = JSON.parse(JSON.stringify(meta));
     if (!dbInstance) return;
@@ -532,6 +1028,7 @@
     var currentTheme = getSavedTheme();
     var fresh = cloneDefaults();
     fresh.settings.theme = currentTheme;
+    saveContactMetadata({});
     syncStarredIds([]);
     syncMetaMirrors(fresh);
     memoryFallback = { messages: [], meta: fresh };
@@ -546,9 +1043,19 @@
   global.VoicemailStorage = {
     MAX_MESSAGES_PER_USER: MAX_MESSAGES_PER_USER,
     MAX_TOTAL_MESSAGES: MAX_TOTAL_MESSAGES,
+    EMERGENCY_CONTACTS: EMERGENCY_CONTACTS.map(sanitizeContact),
     normalizeCallerId: normalizeCallerId,
     getInitials: getInitials,
+    getContactLetterGroup: getContactLetterGroup,
+    sortContactsAlphabetically: sortContactsAlphabetically,
     sanitizeContact: sanitizeContact,
+    loadContactMetadata: loadContactMetadata,
+    getContactMetadataEntry: getContactMetadataEntry,
+    upsertContactMetadata: upsertContactMetadata,
+    removeContactMetadata: removeContactMetadata,
+    getNativeContactsPlugin: getNativeContactsPlugin,
+    buildNativeContactPayload: buildNativeContactPayload,
+    mergeNativeContacts: mergeNativeContacts,
     getInteraction: getInteraction,
     formatActiveStatus: formatActiveStatus,
     isUnwantedCaller: isUnwantedCaller,

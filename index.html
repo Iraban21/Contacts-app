@@ -7,10 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Contacts" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Smart Contacts &amp; Voicemail</title>
+  <title>Contacts</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -49,7 +50,7 @@
                     <span class="push-notif-app" id="pushNotifBadgeLabel">VOICEMAIL</span>
                     <span class="push-notif-time">Now</span>
                   </span>
-                  <span class="push-notif-title" id="pushNotifTitle">New Voicemail from Maya Lin • 00:08</span>
+                  <span class="push-notif-title" id="pushNotifTitle">New Voicemail • 00:00</span>
                   <span class="push-notif-sub" id="pushNotifSub">Tap to open &amp; listen</span>
                 </span>
               </button>
@@ -81,14 +82,73 @@
                 </div>
               </div>
 
-              <div class="tab-scroll-body">
-                <div class="contacts-list" id="contactsList" role="list"></div>
+              <div class="contacts-scroll-stage">
+                <nav class="alpha-index-bar" id="alphaIndexBar" aria-label="Quick jump A to Z"></nav>
 
-                <div class="empty-state hidden" id="contactsEmpty">
-                  <h2>No Contacts Found</h2>
-                  <p>Add a new contact or clear your search filter.</p>
-                  <button class="ios-primary-btn" id="emptyAddContactBtn" type="button">Add Contact</button>
+                <div class="tab-scroll-body" id="contactsScrollBody">
+                  <!-- Collapsible Built-in Emergency Mini-Section -->
+                  <section class="emergency-mini-section" id="emergencySection" aria-label="Emergency Helplines">
+                    <button type="button" class="emergency-section-header" id="emergencyToggleBtn" aria-expanded="false" aria-controls="emergencyList">
+                      <span class="emergency-header-left">
+                        <span class="emergency-icon" aria-hidden="true">🚨</span>
+                        <span class="emergency-title">Emergency</span>
+                        <span class="emergency-count-badge" id="emergencyCountBadge">16</span>
+                      </span>
+                      <span class="emergency-chevron" id="emergencyChevron" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="emergency-list hidden" id="emergencyList" role="list"></div>
+                  </section>
+
+                  <div class="contacts-list" id="contactsList" role="list"></div>
+
+                  <div class="empty-state hidden" id="contactsEmpty">
+                    <h2>No contacts yet</h2>
+                    <p>Tap + New Contact or use the dialpad to call any number.</p>
+                    <button class="ios-primary-btn" id="emptyAddContactBtn" type="button">Add Contact</button>
+                  </div>
                 </div>
+              </div>
+
+              <!-- Floating square dialpad toggle button -->
+              <button type="button" id="dialpad-fab" class="dialpad-fab" aria-label="Open dial pad" aria-expanded="false" aria-controls="dialpad-popup" title="Dial pad">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="6" cy="5.5" r="2"></circle>
+                  <circle cx="12" cy="5.5" r="2"></circle>
+                  <circle cx="18" cy="5.5" r="2"></circle>
+                  <circle cx="6" cy="11.5" r="2"></circle>
+                  <circle cx="12" cy="11.5" r="2"></circle>
+                  <circle cx="18" cy="11.5" r="2"></circle>
+                  <circle cx="6" cy="17.5" r="2"></circle>
+                  <circle cx="12" cy="17.5" r="2"></circle>
+                  <circle cx="18" cy="17.5" r="2"></circle>
+                </svg>
+              </button>
+
+              <!-- Pop-out dialpad panel (hidden by default) -->
+              <div id="dialpad-popup" class="dialpad-popup" aria-hidden="true">
+                <div class="dialpad-popup-header">
+                  <span>Dial Pad</span>
+                  <button type="button" id="dialpad-close" aria-label="Close dial pad">✕</button>
+                </div>
+                <div class="dialpad-display">
+                  <input id="dial-input" type="tel" placeholder="Enter number..." readonly />
+                  <button type="button" id="dial-backspace" aria-label="Backspace">⌫</button>
+                </div>
+                <div class="dialpad-grid">
+                  <button type="button" class="dial-key" data-val="1">1</button>
+                  <button type="button" class="dial-key" data-val="2">2</button>
+                  <button type="button" class="dial-key" data-val="3">3</button>
+                  <button type="button" class="dial-key" data-val="4">4</button>
+                  <button type="button" class="dial-key" data-val="5">5</button>
+                  <button type="button" class="dial-key" data-val="6">6</button>
+                  <button type="button" class="dial-key" data-val="7">7</button>
+                  <button type="button" class="dial-key" data-val="8">8</button>
+                  <button type="button" class="dial-key" data-val="9">9</button>
+                  <button type="button" class="dial-key" data-val="*">*</button>
+                  <button type="button" class="dial-key" data-val="0">0</button>
+                  <button type="button" class="dial-key" data-val="#">#</button>
+                </div>
+                <button type="button" id="dial-call-btn" class="dial-call-btn">Call</button>
               </div>
             </section>
 
@@ -120,7 +180,7 @@
                       <polyline points="12 7 12 12 15.5 14"></polyline>
                     </svg>
                   </div>
-                  <h2 id="recentsEmptyTitle">No Call History Yet</h2>
+                  <h2 id="recentsEmptyTitle">No recent calls</h2>
                   <p id="recentsEmptyDesc">Incoming, outgoing, missed, and voicemail calls will appear here.</p>
                 </div>
               </div>
@@ -159,7 +219,7 @@
                       <line x1="6" y1="16" x2="18" y2="16"></line>
                     </svg>
                   </div>
-                  <h2>No Voicemails Yet</h2>
+                  <h2>No voicemails</h2>
                   <p>Simulate an unanswered call and press 1 during the prompt to leave a caller-only voice message.</p>
                   <button class="ios-primary-btn" id="quickTriggerCallBtn" type="button">Simulate Missed Call</button>
                 </div>
@@ -186,7 +246,7 @@
                       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
                   </div>
-                  <h2>No Favorite Voicemails</h2>
+                  <h2>No favorites yet</h2>
                   <p>Tap the star icon on any voicemail card to pin important voice notes here.</p>
                 </div>
               </div>
@@ -422,12 +482,12 @@
                   <button type="button" class="call-chip-btn" id="contactDetailCallBtn">📞 Call</button>
                 </div>
                 <div class="contact-hero">
-                  <div class="avatar-md" id="contactDetailAvatar">ML</div>
+                  <div class="avatar-md" id="contactDetailAvatar">UC</div>
                   <div class="contact-title-line">
-                    <h2 id="contactDetailName">Maya Lin</h2>
-                    <span class="label-pill" id="contactDetailLabelBadge">Work</span>
+                    <h2 id="contactDetailName">Unknown Caller</h2>
+                    <span class="label-pill" id="contactDetailLabelBadge">Personal</span>
                   </div>
-                  <p id="contactDetailPhone">+1 (415) 555-0142</p>
+                  <p id="contactDetailPhone">--</p>
                   <p class="contact-email-line hidden" id="contactDetailEmail"></p>
                   <p class="contact-notes-line hidden" id="contactDetailNotes"></p>
                   <div class="profile-badges-row">
@@ -437,6 +497,7 @@
                   </div>
                   <div class="profile-stats-line" id="contactDetailStats">0 answered • 0 missed • 0/2 sent</div>
                   <div class="profile-actions-row">
+                    <button type="button" class="profile-action-btn fav-btn" id="contactDetailFavoriteBtn" aria-pressed="false">☆ Add to Favourites</button>
                     <button type="button" class="profile-action-btn" id="contactDetailEditBtn">✏️ Edit</button>
                     <button type="button" class="profile-action-btn warn" id="contactDetailUnwantedBtn">🔕 Unwanted</button>
                     <button type="button" class="profile-action-btn danger" id="contactDetailBlockBtn">🚫 Block</button>
@@ -474,6 +535,8 @@
                     </select>
                   </label>
                   <textarea id="contactFormNotes" rows="2" placeholder="Notes (optional)" maxlength="160"></textarea>
+                  <input type="checkbox" id="contactFormEmergencyToggle" hidden />
+                  <button type="button" id="contactFormEmergencyBtn" class="emergency-bar-btn" aria-pressed="false">Add to Emergency</button>
                   <div class="form-actions">
                     <button type="button" class="ios-secondary-btn" id="contactFormBackBtn">Cancel</button>
                     <button type="submit" class="ios-primary-btn" id="contactFormSubmitBtn">Save Contact</button>
@@ -520,7 +583,7 @@
                 <div class="export-header">
                   <div>
                     <h3>Move / Save To</h3>
-                    <p class="export-meta" id="exportMetaSummary">Maya Lin • 00:08</p>
+                    <p class="export-meta" id="exportMetaSummary">Unknown Caller • 00:00</p>
                   </div>
                   <button type="button" class="icon-close-btn" id="closeExportModalBtn" aria-label="Close export modal">×</button>
                 </div>
@@ -562,10 +625,10 @@
             <div class="call-overlay hidden" id="incomingCallOverlay" role="dialog" aria-modal="true" aria-label="Incoming Call">
               <div class="call-overlay-bg"></div>
               <div class="call-header">
-                <div class="caller-avatar-lg" id="incomingAvatar">ML</div>
+                <div class="caller-avatar-lg" id="incomingAvatar">UC</div>
                 <p class="call-state-label" id="incomingCallSubtitle">Incoming Call...</p>
-                <h2 class="call-caller-name" id="incomingCallerName">Maya Lin</h2>
-                <p class="call-caller-number" id="incomingCallerNumber">+1 (415) 555-0142</p>
+                <h2 class="call-caller-name" id="incomingCallerName">Unknown Caller</h2>
+                <p class="call-caller-number" id="incomingCallerNumber">--</p>
                 <div class="incoming-active-pill" id="incomingActiveBadge">First-time caller</div>
                 <div class="ring-countdown-pill" id="ringCountdownPill">
                   <span class="pulse-ring"></span>
@@ -604,9 +667,9 @@
             <div class="call-overlay hidden" id="activeCallOverlay" role="dialog" aria-modal="true" aria-label="Active Call">
               <div class="call-overlay-bg active-call-bg"></div>
               <div class="call-header">
-                <div class="caller-avatar-lg" id="activeCallAvatar">ML</div>
+                <div class="caller-avatar-lg" id="activeCallAvatar">UC</div>
                 <p class="call-state-label connected">Connected</p>
-                <h2 class="call-caller-name" id="activeCallName">Maya Lin</h2>
+                <h2 class="call-caller-name" id="activeCallName">Unknown Caller</h2>
                 <p class="call-timer" id="activeCallTimer">00:00</p>
               </div>
               <div class="call-bottom-actions single">
@@ -625,10 +688,10 @@
             <div class="call-overlay hidden" id="outgoingCallOverlay" role="dialog" aria-modal="true" aria-label="Outgoing Call">
               <div class="call-overlay-bg active-call-bg"></div>
               <div class="call-header">
-                <div class="caller-avatar-lg" id="outgoingAvatar">ML</div>
+                <div class="caller-avatar-lg" id="outgoingAvatar">UC</div>
                 <p class="call-state-label connected" id="outgoingCallStatus">Calling...</p>
-                <h2 class="call-caller-name" id="outgoingCallerName">Maya Lin</h2>
-                <p class="call-caller-number" id="outgoingCallerNumber">+1 (415) 555-0142</p>
+                <h2 class="call-caller-name" id="outgoingCallerName">Unknown Caller</h2>
+                <p class="call-caller-number" id="outgoingCallerNumber">--</p>
                 <p class="call-timer" id="outgoingCallTimer">00:00</p>
               </div>
               <div class="call-bottom-actions single">
@@ -651,8 +714,8 @@
                   <span class="rec-dot prompt-dot"></span>
                   <span id="promptAttemptLabel">Prompt Attempt 1 / 3</span>
                 </div>
-                <h2 class="call-caller-name" id="promptCallerName">Maya Lin</h2>
-                <p class="call-caller-number" id="promptCallerNumber">+1 (415) 555-0142</p>
+                <h2 class="call-caller-name" id="promptCallerName">Unknown Caller</h2>
+                <p class="call-caller-number" id="promptCallerNumber">--</p>
                 <p class="vm-greeting-bubble prompt-bubble" id="promptGreetingText">
                   "The person you are calling is unavailable. If you would like to leave a message, press 1."
                 </p>
@@ -742,8 +805,8 @@
                   <span class="rec-dot" id="vmRecDot"></span>
                   <span id="vmStatusText">Beep Tone...</span>
                 </div>
-                <h2 class="call-caller-name" id="vmCallerName">Maya Lin</h2>
-                <p class="call-caller-number" id="vmCallerNumber">+1 (415) 555-0142</p>
+                <h2 class="call-caller-name" id="vmCallerName">Unknown Caller</h2>
+                <p class="call-caller-number" id="vmCallerNumber">--</p>
                 <p class="vm-greeting-bubble" id="vmGreetingBubble">
                   "Tone playing... Speak after the beep to leave your message."
                 </p>
@@ -794,10 +857,10 @@
             <div class="call-overlay hidden" id="busyCallOverlay" role="dialog" aria-modal="true" aria-label="User Busy Announcement">
               <div class="call-overlay-bg blocked-bg"></div>
               <div class="call-header">
-                <div class="caller-avatar-lg" id="busyAvatar">ML</div>
+                <div class="caller-avatar-lg" id="busyAvatar">UC</div>
                 <p class="call-state-label blocked-label">Line Busy</p>
-                <h2 class="call-caller-name" id="busyCallerName">Maya Lin</h2>
-                <p class="call-caller-number" id="busyCallerNumber">+1 (415) 555-0142</p>
+                <h2 class="call-caller-name" id="busyCallerName">Unknown Caller</h2>
+                <p class="call-caller-number" id="busyCallerNumber">--</p>
                 <p class="vm-greeting-bubble" id="busyAnnouncementText">
                   "The user is busy on another call."
                 </p>
