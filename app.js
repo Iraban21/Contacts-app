@@ -7,7 +7,7 @@
   var state = {
     messages: [],
     meta: null,
-    selectedCallerId: "",
+    lang: "en",
     activeTab: "contacts",
     recentsFilter: "all",
     contactSearchQuery: "",
@@ -22,16 +22,6 @@
     notifTargetTab: "voicemail",
     notifMessageId: null,
     notifBannerTimerId: null,
-    busyTimerId: null,
-    activeCallTimerId: null,
-    outgoingTimerId: null,
-    ringIntervalId: null,
-    promptIntervalId: null,
-    recordIntervalId: null,
-    activeRecorder: null,
-    promptKeyHandler: null,
-    flowToken: 0,
-    inCallFlow: false,
     objectUrls: {}
   };
 
@@ -51,14 +41,16 @@
       "statusTime", "dynamicIsland", "islandLabel", "metaThemeColor",
       "pushNotificationBanner", "pushNotifTapBtn", "pushNotifIcon", "pushNotifBadgeLabel",
       "pushNotifTitle", "pushNotifSub", "pushNotifCloseBtn",
-      "mailboxQuotaPill", "mailboxQuotaText", "activeCallerQuotaText",
+      "mailboxQuotaPill", "mailboxQuotaText",
+      "globalHeaderTitle",
+      "langToggleBtn", "langOptEn", "langOptHi",
       "themeToggleBtn", "themeToggleIcon", "themeToggleLabel",
       "contactSearchInput", "contactsScrollBody", "alphaIndexBar", "emergencySection", "emergencyToggleBtn", "emergencyCountBadge", "emergencyChevron", "emergencyList",
       "dialpad-fab", "dialpad-popup", "dialpad-close",
       "dial-input", "dial-backspace", "dial-call-btn",
-      "contactsList", "contactsEmpty", "addContactToggleBtn", "emptyAddContactBtn",
+      "contactsList", "contactsEmpty", "emptyAddContactBtn",
       "recentsFilterBar", "recentsList", "recentsEmpty", "recentsEmptyTitle", "recentsEmptyDesc", "clearHistoryBtn",
-      "voicemailList", "voicemailEmpty", "voicemailSubtitle", "clearReadBtn", "quickTriggerCallBtn",
+      "voicemailList", "voicemailEmpty", "voicemailSubtitle", "clearReadBtn",
       "favoritesList", "favoritesEmpty", "favoritesBadge",
       "addUnwantedForm", "unwantedNameInput", "unwantedPhoneInput",
       "unwantedList", "unwantedEmpty", "unwantedCountLabel",
@@ -81,27 +73,8 @@
       "confirmClearHistoryModal", "cancelClearHistoryBtn", "confirmClearHistoryBtn",
       "exportModalOverlay", "exportMetaSummary", "closeExportModalBtn",
       "exportFilesBtn", "exportDriveBtn", "exportRecorderBtn", "exportHelperTip",
-      "themeSelect", "autoBlockSpamToggle", "enableNotifBtn", "notifStatusDesc",
-      "ringTimeoutSelect", "maxRecordSelect", "audioSourceSelect", "speakGreetingToggle", "greetingInput", "resetAllDataBtn",
-      "incomingCallOverlay", "incomingAvatar", "incomingCallSubtitle", "incomingCallerName",
-      "incomingCallerNumber", "incomingActiveBadge", "ringCountdownSec",
-      "skipToVoicemailBtn", "declineCallBtn", "acceptCallBtn",
-      "activeCallOverlay", "activeCallAvatar", "activeCallName", "activeCallTimer", "endActiveCallBtn",
-      "outgoingCallOverlay", "outgoingAvatar", "outgoingCallStatus", "outgoingCallerName",
-      "outgoingCallerNumber", "outgoingCallTimer", "endOutgoingCallBtn",
-      "voicemailPromptOverlay", "promptAttemptLabel", "promptCallerName", "promptCallerNumber",
-      "promptGreetingText", "promptCountdownText", "promptProgressBar", "promptMailboxQuotaText", "promptCallerQuotaText",
-      "inCallKeypad", "pressOneKeyBtn", "cancelPromptCallBtn",
-      "voicemailRecordOverlay", "vmStatusText", "vmRecDot", "vmCallerName", "vmCallerNumber",
-      "vmGreetingBubble", "recordMailboxQuotaText", "recordCallerQuotaText", "vmRecordTimer", "liveWaveformCanvas", "vmSourceTag", "vmTranscriptLive",
-      "stopRecordingBtn", "vmStopBtnLabel",
-      "quotaBlockedOverlay", "blockedTitle", "blockedReasonText", "dismissBlockedBtn",
-      "busyCallOverlay", "busyAvatar", "busyCallerName", "busyCallerNumber", "busyAnnouncementText", "dismissBusyBtn",
-      "iosToast",
-      "simTotalRecorded", "simTotalProgress", "simCallerSent", "simCallerProgress",
-      "simCallerSelect", "simTriggerCallBtn", "simInstantMissedBtn", "simOutgoingCallBtn",
-      "simLogAnsweredBtn", "simTestSpamBtn", "simCustomPhoneInput", "simCallCustomBtn",
-      "simResetCallerBtn", "simResetAllBtn"
+      "themeSelect", "autoBlockSpamToggle", "enableNotifBtn", "notifStatusDesc", "resetAllDataBtn",
+      "iosToast"
     ].forEach(function (id) {
       els[id] = $(id);
     });
@@ -114,11 +87,636 @@
     return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
   }
 
+  var EMERGENCY_NAME_HI = {
+    "112": "राष्ट्रीय आपातकाल (ऑल-इन-वन)",
+    "100": "पुलिस",
+    "101": "दमकल (अग्निशमन)",
+    "102": "एम्बुलेंस",
+    "108": "चिकित्सा आपातकाल / एम्बुलेंस",
+    "1091": "महिला हेल्पलाइन",
+    "181": "संकटग्रस्त महिला / घरेलू हिंसा",
+    "1098": "चाइल्ड हेल्पलाइन",
+    "1930": "साइबर अपराध हेल्पलाइन",
+    "14567": "वरिष्ठ नागरिक हेल्पलाइन",
+    "1915": "राष्ट्रीय उपभोक्ता हेल्पलाइन",
+    "139": "रेलवे हेल्पलाइन / पूछताछ",
+    "1033": "सड़क दुर्घटना / हाईवे आपातकाल",
+    "1906": "एलपीजी गैस लीक आपातकाल",
+    "1070": "आपदा प्रबंधन (राज्य)",
+    "1077": "आपदा प्रबंधन (जिला)"
+  };
+
+  var I18N = {
+    en: {
+      appTitle: "Contacts",
+      islandReady: "Ready",
+      ariaLangToggle: "Switch language English or Hindi",
+      titleLangToggle: "Switch language (EN / हिं)",
+      ariaThemeToggle: "Switch Light or Dark theme",
+      titleThemeToggle: "Switch Light / Dark theme",
+      themeLight: "Light",
+      themeDark: "Dark",
+      notifBadgeLabel: "VOICEMAIL",
+      notifNow: "Now",
+      notifDefaultTitle: "New Voicemail • 00:00",
+      notifDefaultSub: "Tap to open & listen",
+      notifDismissAria: "Dismiss notification",
+
+      tabContacts: "Contacts",
+      tabRecents: "Recents",
+      tabVoicemails: "Voice Notes",
+      tabFavorites: "Favourites",
+      tabSettings: "Settings",
+      tabbarAria: "Phone App Tabs",
+
+      contactsTitle: "Contacts",
+      contactsSubtitle: "Active numbers, conversation counts & caller voicemails",
+      searchPlaceholder: "Search contacts...",
+      searchAria: "Search contacts",
+      alphaAria: "Quick jump A to Z",
+      jumpToAria: "Jump to {letter}",
+      emergencyAria: "Emergency Helplines",
+      emergencyTitle: "Emergency",
+      builtInBadge: "Built-in",
+      personalBadge: "Personal",
+      contactsEmptyTitle: "No contacts yet",
+      contactsEmptyDesc: "Tap Add Contact below or use the dialpad to call any number.",
+      addContactBtn: "Add Contact",
+
+      dialpadTitle: "Dial Pad",
+      openDialpadAria: "Open dial pad",
+      closeDialpadAria: "Close dial pad",
+      dialPlaceholder: "Enter number...",
+      backspaceAria: "Backspace",
+      callBtn: "Call",
+      editBtn: "Edit",
+      editNameAria: "Edit {name}",
+      callNameAria: "Call {name} {phone}",
+
+      recentsTitle: "Recents",
+      clearHistoryBtn: "Clear History",
+      recentsSubtitle: "Complete incoming, outgoing, voicemail & blocked call history",
+      filterHistoryAria: "Filter call history",
+      filterAll: "All",
+      filterMissed: "Missed",
+      filterVoicemails: "Voice Notes",
+      recentsEmptyAllTitle: "No recent calls",
+      recentsEmptyAllDesc: "Incoming, outgoing, missed, and voicemail calls will appear here.",
+      recentsEmptyFilterTitle: "No Matching Calls",
+      recentsEmptyFilterDesc: "No calls recorded under this filter yet.",
+      tapToSave: "Tap to Save",
+      playChip: "▶ Play",
+      playVmTitle: "Play recorded voice note",
+      callOutgoing: "↗ Outgoing",
+      callAnswered: "↙ Incoming (Answered)",
+      callVoicemail: "🎙️ Voice Note Left",
+      callBlockedSpam: "🛡️ Blocked (Spam)",
+      callBlockedUnwanted: "🚫 Rejected (Unwanted)",
+      callMissed: "↙ Missed",
+
+      voicemailsTitle: "Voice Notes",
+      markAllHeard: "Mark All Heard",
+      voicemailsSubtitle: "Saved voice notes • Playback, favourites & export",
+      quotaPillTitle: "Total recorded voice notes",
+      quotaRecorded: "{total} / {max} Recorded",
+      voicemailsEmptyTitle: "No voice notes",
+      voicemailsEmptyDesc: "Saved voice notes will appear here for playback, favourites, or export.",
+      sentShort: "sent",
+      vmFallback: "Voice Note ({dur}) • Caller-only recording",
+      seekVmAria: "Seek voice note",
+      playAria: "Listen to voice note",
+      pauseAria: "Pause voice note",
+      moveSaveBtn: "Move / Save",
+      callBackBtn: "Call Back",
+      deleteBtn: "Delete",
+      unstarAria: "Remove from Favourites",
+      starAria: "Add to Favourites",
+
+      favoritesTitle: "Favourites",
+      favoritesSubtitle: "Starred voice notes saved for quick playback",
+      favoritesEmptyTitle: "No favourites yet",
+      favoritesEmptyDesc: "Tap the star icon on any voice note card to pin important messages here.",
+      favouritedAria: "Favourited",
+
+      settingsTitle: "Settings",
+      settingsSubtitle: "Theme, spam shield, alerts & user guide",
+      themeSettingTitle: "Theme",
+      themeSettingDesc: "Switch between Light and Dark mode",
+      themeOptLight: "Light",
+      themeOptDark: "Dark",
+      autoBlockTitle: "Auto-Block Detected Spam",
+      autoBlockDesc: "Reject suspicious patterns & flagged spam automatically",
+      blockedTitle: "Blocked",
+      blockedDesc: "Full block (silently dropped) & auto-blocked spam log",
+      blockFormTitle: "Block a Number (Full Block)",
+      optionalNamePlaceholder: "Label / Name (optional)",
+      phoneExamplePlaceholder: "Phone number (e.g. +91 98765 43210)",
+      blockBtn: "Block",
+      blockedEmpty: "No numbers on your Blocked list.",
+      blockedLogTitle: "Blocked & Spam Call Log",
+      clearBtn: "Clear",
+      blockedLogsEmpty: "No blocked or spam calls logged yet.",
+      unwantedTitle: "Unwanted",
+      unwantedDesc: "Soft reject (\"User is busy\") logged as Missed Call",
+      unwantedFormTitle: "Add to Unwanted List",
+      unwantedPhonePlaceholder: "Phone number (e.g. +91 800-555-0199)",
+      addBtn: "Add",
+      unwantedNumbersTitle: "Unwanted Numbers",
+      unwantedEmpty: "No numbers on your Unwanted list yet.",
+      alertsTitle: "Device / Browser Alerts",
+      notifUnsupportedDesc: "OS notifications unsupported in this browser (in-app banner active)",
+      notifNaBtn: "N/A",
+      notifGrantedDesc: "OS push alerts enabled for voice notes",
+      notifEnabledBtn: "Enabled",
+      notifDeniedDesc: "Blocked in browser settings (in-app banner still active)",
+      notifBlockedBtn: "Blocked",
+      notifDefaultDesc: "Tap Enable for OS alerts on voice notes",
+      notifEnableBtn: "Enable",
+      userGuideTitle: "User Guide",
+      userGuideDesc: "Illustrated bilingual guide (English & हिन्दी)",
+      resetAllBtn: "Reset All Voice Notes, Logs & Contacts",
+
+      blockedCountPill: "{blocked} blocked • {logs} log",
+      unwantedCountPill: "{count} unwanted",
+      numSingular: "{n} number",
+      numPlural: "{n} numbers",
+      eventSingular: "{n} event",
+      eventPlural: "{n} events",
+      fullBlockSub: "{phone} • Full block (silently dropped)",
+      unwantedSub: "{phone} • Busy announcement → Missed Call",
+      unblockBtn: "Unblock",
+      removeBtn: "Remove",
+      spamBadge: "Spam Detected",
+      blockedContactBadge: "Blocked",
+      unwantedListBadge: "Unwanted",
+      autoRejected: "Automatically rejected",
+
+      contactProfileAria: "Contact Profile",
+      backToContacts: "← Contacts",
+      callChipBtn: "📞 Call",
+      noVoicemails: "No voice notes",
+      vmSingular: "{n} voice note",
+      vmPlural: "{n} voice notes",
+      statusBlocked: "Blocked",
+      statusUnwanted: "Unwanted",
+      statsLine: "{ans} answered • {miss} missed • {sent}/{max} voice notes sent",
+      profileFavAdd: "☆ Add to Favourites",
+      profileFavActive: "★ Remove from Favourites",
+      profileEditBtn: "✏️ Edit",
+      profileUnwantedAdd: "🔕 Unwanted",
+      profileUnwantedRemove: "✓ Remove Unwanted",
+      profileBlockAdd: "🚫 Block",
+      profileBlockRemove: "✓ Unblock",
+      profileDeleteBtn: "🗑️ Delete",
+      contactNoNotesTitle: "No Voice Notes",
+      contactNoNotesDesc: "This contact hasn't left any voice notes yet.",
+
+      activeConvOne: "Active • {n} conversation",
+      activeConvMany: "Active • {n} conversations",
+      missedTimes: "Missed {n}x",
+      firstTimeCaller: "First-time caller",
+
+      labelPersonal: "Personal",
+      labelWork: "Work",
+      labelOther: "Other",
+      labelEmergency: "Emergency",
+
+      contactFormAria: "Contact Form",
+      newContactTitle: "Add Contact",
+      editContactTitle: "Edit Contact",
+      contactFormMeta: "Saved locally to Contacts & Voice Notes",
+      closeFormAria: "Close contact form",
+      fullNamePlaceholder: "Full Name *",
+      phoneReqPlaceholder: "Phone Number * (e.g. +91 98765 43210)",
+      emailPlaceholder: "Email (optional)",
+      labelField: "Label",
+      notesPlaceholder: "Notes (optional)",
+      emergencyBarAdd: "Add to Emergency",
+      emergencyBarAdded: "✓ Added to Emergency",
+      cancelBtn: "Cancel",
+      saveContactBtn: "Save",
+      saveChangesBtn: "Save",
+
+      deleteModalTitle: "Delete Contact?",
+      deleteConfirmMsg: "Delete \"{name}\" ({phone})? Existing voice notes left by this caller will be kept in Voice Notes.",
+      deleteContactBtn: "Delete",
+
+      clearHistoryModalTitle: "Clear Call History?",
+      clearHistoryModalDesc: "Remove all entries from your Recents log? Saved contacts and recorded voice notes will stay intact.",
+
+      exportModalTitle: "Move / Save To",
+      closeExportAria: "Close export modal",
+      exportFilesTitle: "Save to Files",
+      exportFilesDesc: "Download audio file directly to device storage",
+      exportDriveTitle: "Move to Google Drive",
+      exportDriveDesc: "Share to Drive on mobile or download & open Drive on desktop",
+      exportRecorderTitle: "Open in Default Recorder / Audio App",
+      exportRecorderDesc: "Send via Android Share Sheet or open downloaded audio",
+
+      justNow: "Just now",
+      toastFavAdded: "Added to Favourites",
+      toastFavRemoved: "Removed from Favourites",
+      toastHistoryEmpty: "Call history is already empty.",
+      toastAlreadyBlocked: "This contact is already Blocked.",
+      toastBlocked: "Blocked {name}",
+      toastUnblocked: "Unblocked {name}",
+      toastAlreadyUnwanted: "This number is already on your Unwanted list.",
+      toastUnwantedAdded: "Added {name} to Unwanted",
+      toastUnwantedRemoved: "Removed {name} from Unwanted",
+      toastTapPlayAgain: "Tap play again to listen to voice note.",
+      toastAudioUnavailable: "Audio clip unavailable for this message.",
+      toastTapAllowAudio: "Tap play again to allow audio playback.",
+      toastSavedFile: "Saved {file}",
+      tipSavedFile: "Saved \"{file}\" directly to your device Downloads / Files folder.",
+      shareDriveTitle: "Save Voice Note to Google Drive",
+      shareRecorderTitle: "Open Voice Note in Recorder / Audio App",
+      shareText: "Voice note from {name} ({dur})",
+      toastSharedDrive: "Shared voice note to Google Drive.",
+      tipDriveDesktop: "Downloaded \"{file}\" and opened Google Drive in a new tab. Click '+ New → File upload' (or drag the downloaded file) to save it to Drive.",
+      toastSharedAudioApp: "Sent voice note to selected audio app.",
+      tipRecorderDesktop: "Desktop browsers restrict direct app handoff. Downloaded \"{file}\" — double-click it in your Downloads folder to open it in your default Recorder / Media Player app.",
+      toastVmDeleted: "Voice note deleted ({count}/{max} stored)",
+      toastNoValidNumber: "No valid phone number to call.",
+      toastBlockedCallPrevent: "Contact is Blocked. Unblock them in Profile or Settings to place a call.",
+      toastPlayError: "Could not play this audio clip on this browser.",
+      toastNotifUnsupported: "Browser notifications not supported; in-app alerts are active.",
+      toastNotifAlready: "OS notifications are already enabled.",
+      toastNotifGranted: "OS alerts enabled!",
+      toastNotifPerm: "Permission {perm}; in-app banner active.",
+      toastDuplicatePhone: "Another contact already uses that phone number.",
+      toastUpdatedLocal: "Updated locally (device contacts permission needed to sync).",
+      toastUpdated: "Updated contact: {name}",
+      toastContactExists: "A contact with that phone number already exists.",
+      toastSavedLocal: "Saved locally (device contacts permission needed to sync).",
+      toastSaved: "Saved contact: {name}",
+      toastDeletedLocal: "Removed locally (could not delete from device contacts).",
+      toastDeleted: "Deleted contact",
+      toastDeletedName: "Deleted contact: {name}",
+      toastHistoryCleared: "Call history cleared.",
+      toastLogsCleared: "Cleared blocked & spam call log.",
+      toastAllHeard: "All voice notes marked as heard.",
+      toastAllReset: "All voice notes, logs, and contacts reset",
+      toastContactsDenied: "Contacts permission denied — showing local contacts."
+    },
+    hi: {
+      appTitle: "संपर्क",
+      islandReady: "तैयार",
+      ariaLangToggle: "भाषा बदलें (English या हिन्दी)",
+      titleLangToggle: "भाषा बदलें (EN / हिं)",
+      ariaThemeToggle: "लाइट या डार्क थीम बदलें",
+      titleThemeToggle: "लाइट / डार्क थीम बदलें",
+      themeLight: "लाइट",
+      themeDark: "डार्क",
+      notifBadgeLabel: "वॉइस नोट",
+      notifNow: "अभी",
+      notifDefaultTitle: "नया वॉइस नोट • 00:00",
+      notifDefaultSub: "खोलने और सुनने के लिए टैप करें",
+      notifDismissAria: "सूचना बंद करें",
+
+      tabContacts: "संपर्क",
+      tabRecents: "हाल की कॉल",
+      tabVoicemails: "वॉइस नोट्स",
+      tabFavorites: "पसंदीदा",
+      tabSettings: "सेटिंग्स",
+      tabbarAria: "फ़ोन ऐप टैब्स",
+
+      contactsTitle: "संपर्क",
+      contactsSubtitle: "सक्रिय नंबर, बातचीत गिनती और कॉलर वॉइस नोट्स",
+      searchPlaceholder: "संपर्क खोजें...",
+      searchAria: "संपर्क खोजें",
+      alphaAria: "A से Z त्वरित जंप",
+      jumpToAria: "{letter} पर जाएँ",
+      emergencyAria: "आपातकालीन हेल्पलाइन",
+      emergencyTitle: "आपातकालीन",
+      builtInBadge: "अंतर्निर्मित",
+      personalBadge: "निजी",
+      contactsEmptyTitle: "अभी कोई संपर्क नहीं",
+      contactsEmptyDesc: "कॉल करने के लिए नीचे नया संपर्क या डायलपैड का उपयोग करें।",
+      addContactBtn: "नया संपर्क",
+
+      dialpadTitle: "डायल पैड",
+      openDialpadAria: "डायल पैड खोलें",
+      closeDialpadAria: "डायल पैड बंद करें",
+      dialPlaceholder: "नंबर दर्ज करें...",
+      backspaceAria: "मिटाएं",
+      callBtn: "कॉल करें",
+      editBtn: "बदलें",
+      editNameAria: "{name} बदलें",
+      callNameAria: "{name} {phone} पर कॉल करें",
+
+      recentsTitle: "हाल की कॉल",
+      clearHistoryBtn: "इतिहास हटाएं",
+      recentsSubtitle: "इनकमिंग, आउटगोइंग, वॉइस नोट्स और ब्लॉक कॉल इतिहास",
+      filterHistoryAria: "कॉल इतिहास फ़िल्टर करें",
+      filterAll: "सभी",
+      filterMissed: "मिस्ड",
+      filterVoicemails: "वॉइस नोट्स",
+      recentsEmptyAllTitle: "कोई हाल की कॉल नहीं",
+      recentsEmptyAllDesc: "इनकमिंग, आउटगोइंग, मिस्ड और वॉइस नोट कॉल यहाँ दिखेंगी।",
+      recentsEmptyFilterTitle: "कोई मिलती कॉल नहीं",
+      recentsEmptyFilterDesc: "इस फ़िल्टर में अभी कोई कॉल दर्ज नहीं है।",
+      tapToSave: "सेव करने को टैप करें",
+      playChip: "▶ चलाएं",
+      playVmTitle: "रिकॉर्ड किया गया वॉइस नोट चलाएं",
+      callOutgoing: "↗ आउटगोइंग",
+      callAnswered: "↙ इनकमिंग (बात हुई)",
+      callVoicemail: "🎙️ वॉइस नोट आया",
+      callBlockedSpam: "🛡️ ब्लॉक (स्पैम)",
+      callBlockedUnwanted: "🚫 अनचाही कॉल",
+      callMissed: "↙ मिस्ड कॉल",
+
+      voicemailsTitle: "वॉइस नोट्स",
+      markAllHeard: "सभी सुना हुआ करें",
+      voicemailsSubtitle: "सेव वॉइस नोट्स • प्लेबैक, पसंदीदा और एक्सपोर्ट",
+      quotaPillTitle: "कुल रिकॉर्ड किए गए वॉइस नोट्स",
+      quotaRecorded: "{total} / {max} रिकॉर्डेड",
+      voicemailsEmptyTitle: "कोई वॉइस नोट नहीं",
+      voicemailsEmptyDesc: "सुनने, पसंदीदा करने या एक्सपोर्ट के लिए वॉइस नोट्स यहाँ दिखेंगे।",
+      sentShort: "भेजे",
+      vmFallback: "वॉइस नोट ({dur}) • केवल कॉलर रिकॉर्डिंग",
+      seekVmAria: "वॉइस नोट आगे-पीछे करें",
+      playAria: "सुनें",
+      pauseAria: "रोकें",
+      moveSaveBtn: "मूव / सेव",
+      callBackBtn: "वापस कॉल",
+      deleteBtn: "हटाएं",
+      unstarAria: "पसंदीदा से हटाएं",
+      starAria: "पसंदीदा में जोड़ें",
+
+      favoritesTitle: "पसंदीदा",
+      favoritesSubtitle: "जल्दी सुनने के लिए स्टार किए गए वॉइस नोट्स",
+      favoritesEmptyTitle: "अभी कोई पसंदीदा नहीं",
+      favoritesEmptyDesc: "ज़रूरी वॉइस नोट यहाँ पिन करने के लिए स्टार आइकन पर टैप करें।",
+      favouritedAria: "पसंदीदा",
+
+      settingsTitle: "सेटिंग्स",
+      settingsSubtitle: "थीम, स्पैम सुरक्षा, अलर्ट और उपयोग गाइड",
+      themeSettingTitle: "थीम",
+      themeSettingDesc: "लाइट और डार्क मोड के बीच बदलें",
+      themeOptLight: "लाइट",
+      themeOptDark: "डार्क",
+      autoBlockTitle: "स्पैम कॉल स्वतः ब्लॉक करें",
+      autoBlockDesc: "संदिग्ध नंबर और स्पैम कॉल अपने-आप रोकें",
+      blockedTitle: "ब्लॉक किए गए",
+      blockedDesc: "पूर्ण ब्लॉक (बिना घंटी रोकी गई) व स्पैम कॉल लॉग",
+      blockFormTitle: "नंबर ब्लॉक करें (पूर्ण ब्लॉक)",
+      optionalNamePlaceholder: "नाम / लेबल (वैकल्पिक)",
+      phoneExamplePlaceholder: "फ़ोन नंबर (जैसे +91 98765 43210)",
+      blockBtn: "ब्लॉक करें",
+      blockedEmpty: "ब्लॉक सूची में कोई नंबर नहीं है।",
+      blockedLogTitle: "ब्लॉक व स्पैम कॉल लॉग",
+      clearBtn: "साफ़ करें",
+      blockedLogsEmpty: "अभी कोई ब्लॉक या स्पैम कॉल दर्ज नहीं है।",
+      unwantedTitle: "अनचाहे कॉलर्स",
+      unwantedDesc: "व्यस्त संदेश के साथ मिस्ड कॉल के रूप में दर्ज",
+      unwantedFormTitle: "अनचाहे कॉलर्स में जोड़ें",
+      unwantedPhonePlaceholder: "फ़ोन नंबर (जैसे +91 800-555-0199)",
+      addBtn: "जोड़ें",
+      unwantedNumbersTitle: "अनचाहे नंबर",
+      unwantedEmpty: "अनचाहे कॉलर्स की सूची खाली है।",
+      alertsTitle: "डिवाइस / ब्राउज़र अलर्ट",
+      notifUnsupportedDesc: "इस ब्राउज़र में OS नोटिफ़िकेशन उपलब्ध नहीं (इन-ऐप बैनर चालू है)",
+      notifNaBtn: "उपलब्ध नहीं",
+      notifGrantedDesc: "वॉइस नोट्स के लिए OS पुश अलर्ट चालू हैं",
+      notifEnabledBtn: "चालू",
+      notifDeniedDesc: "ब्राउज़र सेटिंग्स में ब्लॉक है (इन-ऐप बैनर चालू है)",
+      notifBlockedBtn: "ब्लॉक",
+      notifDefaultDesc: "वॉइस नोट्स अलर्ट के लिए चालू करें दबाएं",
+      notifEnableBtn: "चालू करें",
+      userGuideTitle: "उपयोग गाइड",
+      userGuideDesc: "चित्रित द्विभाषी गाइड (English & हिन्दी)",
+      resetAllBtn: "सभी वॉइस नोट्स, लॉग व संपर्क रीसेट करें",
+
+      blockedCountPill: "{blocked} ब्लॉक • {logs} लॉग",
+      unwantedCountPill: "{count} अनचाहे",
+      numSingular: "{n} नंबर",
+      numPlural: "{n} नंबर",
+      eventSingular: "{n} घटना",
+      eventPlural: "{n} घटनाएं",
+      fullBlockSub: "{phone} • पूर्ण ब्लॉक (तुरंत रोका गया)",
+      unwantedSub: "{phone} • व्यस्त संदेश → मिस्ड कॉल",
+      unblockBtn: "अनब्लॉक",
+      removeBtn: "हटाएं",
+      spamBadge: "स्पैम पाया गया",
+      blockedContactBadge: "ब्लॉक",
+      unwantedListBadge: "अनचाहा",
+      autoRejected: "स्वतः रोका गया",
+
+      contactProfileAria: "संपर्क प्रोफ़ाइल",
+      backToContacts: "← संपर्क",
+      callChipBtn: "📞 कॉल करें",
+      noVoicemails: "कोई वॉइस नोट नहीं",
+      vmSingular: "{n} वॉइस नोट",
+      vmPlural: "{n} वॉइस नोट्स",
+      statusBlocked: "ब्लॉक किया गया",
+      statusUnwanted: "अनचाहा कॉलर",
+      statsLine: "{ans} बात हुई • {miss} मिस्ड • {sent}/{max} वॉइस नोट भेजे",
+      profileFavAdd: "☆ पसंदीदा में जोड़ें",
+      profileFavActive: "★ पसंदीदा से हटाएं",
+      profileEditBtn: "✏️ बदलें",
+      profileUnwantedAdd: "🔕 अनचाहे कॉलर्स",
+      profileUnwantedRemove: "✓ अनचाहे से हटाएं",
+      profileBlockAdd: "🚫 ब्लॉक करें",
+      profileBlockRemove: "✓ अनब्लॉक करें",
+      profileDeleteBtn: "🗑️ हटाएं",
+      contactNoNotesTitle: "कोई वॉइस नोट नहीं",
+      contactNoNotesDesc: "इस संपर्क ने अभी कोई वॉइस नोट नहीं छोड़ा है।",
+
+      activeConvOne: "सक्रिय • {n} बातचीत",
+      activeConvMany: "सक्रिय • {n} बातचीत",
+      missedTimes: "{n} बार मिस्ड",
+      firstTimeCaller: "पहली बार कॉलर",
+
+      labelPersonal: "व्यक्तिगत",
+      labelWork: "कार्य",
+      labelOther: "अन्य",
+      labelEmergency: "आपातकालीन",
+
+      contactFormAria: "संपर्क फ़ॉर्म",
+      newContactTitle: "नया संपर्क",
+      editContactTitle: "संपर्क बदलें",
+      contactFormMeta: "संपर्क और वॉइस नोट्स में स्थानीय रूप से सेव",
+      closeFormAria: "संपर्क फ़ॉर्म बंद करें",
+      fullNamePlaceholder: "पूरा नाम *",
+      phoneReqPlaceholder: "फ़ोन नंबर * (जैसे +91 98765 43210)",
+      emailPlaceholder: "ईमेल (वैकल्पिक)",
+      labelField: "लेबल",
+      notesPlaceholder: "नोट्स (वैकल्पिक)",
+      emergencyBarAdd: "आपातकालीन में जोड़ें",
+      emergencyBarAdded: "✓ आपातकालीन में जोड़ा गया",
+      cancelBtn: "रद्द करें",
+      saveContactBtn: "सेव करें",
+      saveChangesBtn: "सेव करें",
+
+      deleteModalTitle: "संपर्क हटाएं?",
+      deleteConfirmMsg: "\"{name}\" ({phone}) को हटाएं? इस कॉलर के पुराने वॉइस नोट्स सुरक्षित रहेंगे।",
+      deleteContactBtn: "हटाएं",
+
+      clearHistoryModalTitle: "कॉल इतिहास हटाएं?",
+      clearHistoryModalDesc: "हाल की कॉल की सभी प्रविष्टियाँ हटाएं? सेव संपर्क और वॉइस नोट्स सुरक्षित रहेंगे।",
+
+      exportModalTitle: "मूव / सेव करें",
+      closeExportAria: "एक्सपोर्ट विंडो बंद करें",
+      exportFilesTitle: "फ़ाइल में सेव करें",
+      exportFilesDesc: "ऑडियो फ़ाइल सीधे डिवाइस स्टोरेज में डाउनलोड करें",
+      exportDriveTitle: "Google Drive में भेजें",
+      exportDriveDesc: "मोबाइल पर शेयर करें या डेस्कटॉप पर डाउनलोड कर Drive खोलें",
+      exportRecorderTitle: "डिफ़ॉल्ट रिकॉर्डर / ऑडियो ऐप में खोलें",
+      exportRecorderDesc: "Android शेयर शीट से भेजें या डाउनलोड ऑडियो खोलें",
+
+      justNow: "अभी",
+      toastFavAdded: "पसंदीदा में जोड़ा गया",
+      toastFavRemoved: "पसंदीदा से हटाया गया",
+      toastHistoryEmpty: "कॉल इतिहास पहले से खाली है।",
+      toastAlreadyBlocked: "यह संपर्क पहले से ब्लॉक है।",
+      toastBlocked: "{name} को ब्लॉक किया गया",
+      toastUnblocked: "{name} को अनब्लॉक किया गया",
+      toastAlreadyUnwanted: "यह नंबर पहले से अनचाहे कॉलर्स में है।",
+      toastUnwantedAdded: "{name} को अनचाहे कॉलर्स में जोड़ा गया",
+      toastUnwantedRemoved: "{name} को अनचाहे कॉलर्स से हटाया गया",
+      toastTapPlayAgain: "वॉइस नोट सुनने के लिए फिर से चलाएं टैप करें।",
+      toastAudioUnavailable: "इस संदेश का ऑडियो उपलब्ध नहीं है।",
+      toastTapAllowAudio: "ऑडियो चलाने की अनुमति के लिए फिर से टैप करें।",
+      toastSavedFile: "{file} सेव किया गया",
+      tipSavedFile: "\"{file}\" आपके डिवाइस के Downloads / Files फ़ोल्डर में सेव हो गया।",
+      shareDriveTitle: "वॉइस नोट Google Drive में सेव करें",
+      shareRecorderTitle: "वॉइस नोट रिकॉर्डर / ऑडियो ऐप में खोलें",
+      shareText: "{name} का वॉइस नोट ({dur})",
+      toastSharedDrive: "वॉइस नोट Google Drive में शेयर किया गया।",
+      tipDriveDesktop: "\"{file}\" डाउनलोड हुआ और Google Drive नया टैब में खुला। सेव करने के लिए '+ New → File upload' दबाएं।",
+      toastSharedAudioApp: "वॉइस नोट चुने गए ऑडियो ऐप में भेजा गया।",
+      tipRecorderDesktop: "डेस्कटॉप ब्राउज़र सीधे ऐप हैंडऑफ़ रोकते हैं। \"{file}\" डाउनलोड हुआ — डिफ़ॉल्ट मीडिया प्लेयर में खोलने के लिए डबल-क्लिक करें।",
+      toastVmDeleted: "वॉइस नोट हटाया गया ({count}/{max} सेव)",
+      toastNoValidNumber: "कॉल करने के लिए वैध फ़ोन नंबर नहीं है।",
+      toastBlockedCallPrevent: "यह संपर्क ब्लॉक है। कॉल करने के लिए प्रोफ़ाइल या सेटिंग्स से अनब्लॉक करें।",
+      toastPlayError: "इस ब्राउज़र पर यह ऑडियो क्लिप नहीं चल सकी।",
+      toastNotifUnsupported: "ब्राउज़र नोटिफ़िकेशन उपलब्ध नहीं; इन-ऐप अलर्ट चालू हैं।",
+      toastNotifAlready: "OS नोटिफ़िकेशन पहले से चालू हैं।",
+      toastNotifGranted: "OS अलर्ट चालू हो गए!",
+      toastNotifPerm: "अनुमति स्थिति: {perm}; इन-ऐप बैनर चालू है।",
+      toastDuplicatePhone: "कोई अन्य संपर्क पहले से इस फ़ोन नंबर का उपयोग करता है।",
+      toastUpdatedLocal: "स्थानीय रूप से अपडेट हुआ (सिंक के लिए संपर्क अनुमति चाहिए)।",
+      toastUpdated: "संपर्क अपडेट हुआ: {name}",
+      toastContactExists: "इस फ़ोन नंबर का संपर्क पहले से मौजूद है।",
+      toastSavedLocal: "स्थानीय रूप से सेव हुआ (सिंक के लिए संपर्क अनुमति चाहिए)।",
+      toastSaved: "संपर्क सेव हुआ: {name}",
+      toastDeletedLocal: "स्थानीय रूप से हटाया गया (डिवाइस संपर्कों से हटाया नहीं जा सका)।",
+      toastDeleted: "संपर्क हटाया गया",
+      toastDeletedName: "संपर्क हटाया गया: {name}",
+      toastHistoryCleared: "कॉल इतिहास हटाया गया।",
+      toastLogsCleared: "ब्लॉक व स्पैम कॉल लॉग साफ़ किया गया।",
+      toastAllHeard: "सभी वॉइस नोट्स सुना हुआ चिह्नित किए गए।",
+      toastAllReset: "सभी वॉइस नोट्स, लॉग और संपर्क रीसेट किए गए",
+      toastContactsDenied: "संपर्क अनुमति नहीं मिली — स्थानीय संपर्क दिख रहे हैं।"
+    }
+  };
+
+  function t(key, vars) {
+    var dict = I18N[state.lang] || I18N.en;
+    var str = dict[key];
+    if (typeof str === "undefined") {
+      str = I18N.en[key] || key;
+    }
+    if (!vars) return str;
+    return String(str).replace(/\{(\w+)\}/g, function (_m, k) {
+      return typeof vars[k] !== "undefined" ? String(vars[k]) : "";
+    });
+  }
+
+  function getEmergencyDisplayName(ec) {
+    if (!ec) return "";
+    if (ec.builtIn && state.lang === "hi") {
+      var idKey = String(ec.id || ec.phone || "");
+      if (EMERGENCY_NAME_HI[idKey]) return EMERGENCY_NAME_HI[idKey];
+    }
+    return ec.name || "";
+  }
+
+  function getLabelDisplay(label) {
+    if (label === "Work") return t("labelWork");
+    if (label === "Other") return t("labelOther");
+    if (label === "Emergency") return t("labelEmergency");
+    return t("labelPersonal");
+  }
+
+  function formatActiveStatusLocalized(interaction) {
+    var info = interaction || { conversations: 0, missed: 0 };
+    if (info.conversations > 0) {
+      return t(info.conversations === 1 ? "activeConvOne" : "activeConvMany", {
+        n: info.conversations
+      });
+    }
+    if (info.missed > 0) {
+      return t("missedTimes", { n: info.missed });
+    }
+    return t("firstTimeCaller");
+  }
+
+  function applyLanguage(lang) {
+    state.lang = Storage.saveLanguage(lang);
+    document.documentElement.setAttribute("lang", state.lang);
+    document.title = t("appTitle");
+
+    if (els.langOptEn) els.langOptEn.classList.toggle("active", state.lang === "en");
+    if (els.langOptHi) els.langOptHi.classList.toggle("active", state.lang === "hi");
+    if (els.langToggleBtn) {
+      els.langToggleBtn.setAttribute("aria-label", t("ariaLangToggle"));
+      els.langToggleBtn.setAttribute("title", t("titleLangToggle"));
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key));
+    });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-aria-label");
+      if (key) el.setAttribute("aria-label", t(key));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-title");
+      if (key) el.setAttribute("title", t(key));
+    });
+
+    if (els.contactFormEmergencyToggle) {
+      syncEmergencyBarUI(Boolean(els.contactFormEmergencyToggle.checked));
+    }
+    if (els.contactFormTitle && els.contactFormSubmitBtn) {
+      var editing = Boolean(state.editingContactId);
+      els.contactFormTitle.textContent = editing ? t("editContactTitle") : t("newContactTitle");
+      els.contactFormSubmitBtn.textContent = editing ? t("saveChangesBtn") : t("saveContactBtn");
+    }
+
+    applyTheme(Storage.getSavedTheme());
+    updateNotificationStatusUi();
+    updateGlobalHeaderTitle();
+    if (state.meta) {
+      renderAll();
+    }
+  }
+
+  function updateGlobalHeaderTitle() {
+    if (!els.globalHeaderTitle) return;
+    var keyMap = {
+      contacts: "contactsTitle",
+      recents: "recentsTitle",
+      voicemail: "voicemailsTitle",
+      favorites: "favoritesTitle",
+      settings: "settingsTitle"
+    };
+    var key = keyMap[state.activeTab] || "contactsTitle";
+    els.globalHeaderTitle.setAttribute("data-i18n", key);
+    els.globalHeaderTitle.textContent = t(key);
+  }
+
   function formatTimestamp(ts) {
     var d = new Date(ts);
     var now = new Date();
     var diffSec = Math.floor((now.getTime() - d.getTime()) / 1000);
-    if (diffSec < 45) return "Just now";
+    if (diffSec < 45) return t("justNow");
     if (d.toDateString() === now.toDateString()) {
       return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }
@@ -154,23 +752,6 @@
     toastTimer = global.setTimeout(function () {
       els.iosToast.classList.add("hidden");
     }, 3400);
-  }
-
-  function setDynamicIsland(mode, label) {
-    els.dynamicIsland.classList.remove("ringing", "recording");
-    if (mode === "ringing") els.dynamicIsland.classList.add("ringing");
-    if (mode === "recording") els.dynamicIsland.classList.add("recording");
-    els.islandLabel.textContent = label;
-  }
-
-  function getSelectedCaller() {
-    var contacts = state.meta.contacts || [];
-    for (var i = 0; i < contacts.length; i++) {
-      if (contacts[i].id === state.selectedCallerId) {
-        return contacts[i];
-      }
-    }
-    return contacts[0] || { id: "unknown", name: "Unknown Caller", phone: "Unknown" };
   }
 
   function findContactByNumber(phoneOrId) {
@@ -220,6 +801,7 @@
     document.querySelectorAll(".tab-view").forEach(function (view) {
       view.classList.toggle("active", view.id === "view-" + tabName);
     });
+    updateGlobalHeaderTitle();
   }
 
   function applyTheme(theme) {
@@ -232,7 +814,7 @@
       els.themeToggleIcon.textContent = val === "dark" ? "🌙" : "☀️";
     }
     if (els.themeToggleLabel) {
-      els.themeToggleLabel.textContent = val === "dark" ? "Dark" : "Light";
+      els.themeToggleLabel.textContent = val === "dark" ? t("themeDark") : t("themeLight");
     }
     if (els.themeSelect) {
       els.themeSelect.value = val;
@@ -245,21 +827,21 @@
   function updateNotificationStatusUi() {
     if (!els.notifStatusDesc || !els.enableNotifBtn) return;
     if (!("Notification" in global)) {
-      els.notifStatusDesc.textContent = "OS notifications unsupported in this browser (in-app banner active)";
+      els.notifStatusDesc.textContent = t("notifUnsupportedDesc");
       els.enableNotifBtn.disabled = true;
-      els.enableNotifBtn.textContent = "N/A";
+      els.enableNotifBtn.textContent = t("notifNaBtn");
       return;
     }
     var perm = global.Notification.permission;
     if (perm === "granted") {
-      els.notifStatusDesc.textContent = "OS push alerts enabled for voicemails & spam";
-      els.enableNotifBtn.textContent = "Enabled";
+      els.notifStatusDesc.textContent = t("notifGrantedDesc");
+      els.enableNotifBtn.textContent = t("notifEnabledBtn");
     } else if (perm === "denied") {
-      els.notifStatusDesc.textContent = "Blocked in browser settings (in-app banner still active)";
-      els.enableNotifBtn.textContent = "Blocked";
+      els.notifStatusDesc.textContent = t("notifDeniedDesc");
+      els.enableNotifBtn.textContent = t("notifBlockedBtn");
     } else {
-      els.notifStatusDesc.textContent = "Tap Enable for OS alerts on voicemails & blocked spam";
-      els.enableNotifBtn.textContent = "Enable";
+      els.notifStatusDesc.textContent = t("notifDefaultDesc");
+      els.enableNotifBtn.textContent = t("notifEnableBtn");
     }
   }
 
@@ -315,49 +897,6 @@
     }
   }
 
-  function triggerNewVoicemailNotification(msg) {
-    if (!msg) return;
-    state.notifMessageId = msg.id;
-    state.notifTargetTab = "voicemail";
-    els.pushNotifIcon.classList.remove("alert");
-    els.pushNotifBadgeLabel.textContent = "VOICEMAIL";
-    els.pushNotifTitle.textContent = "New Voicemail from " + msg.callerName + " • " + formatDuration(msg.durationSec);
-    els.pushNotifSub.textContent = "Tap to open & listen";
-    els.pushNotificationBanner.classList.remove("hidden");
-
-    if (state.notifBannerTimerId !== null) {
-      global.clearTimeout(state.notifBannerTimerId);
-    }
-    state.notifBannerTimerId = global.setTimeout(hidePushBanner, 7500);
-
-    dispatchOsNotification(
-      "New Voicemail from " + msg.callerName,
-      "Duration: " + formatDuration(msg.durationSec) + " • Tap to listen",
-      msg.id,
-      "voicemail",
-      msg.id
-    );
-  }
-
-  function triggerAlertNotification(badgeLabel, titleText, subText, targetTab, sendOsPush) {
-    state.notifMessageId = null;
-    state.notifTargetTab = targetTab || "blocked";
-    els.pushNotifIcon.classList.add("alert");
-    els.pushNotifBadgeLabel.textContent = badgeLabel;
-    els.pushNotifTitle.textContent = titleText;
-    els.pushNotifSub.textContent = subText;
-    els.pushNotificationBanner.classList.remove("hidden");
-
-    if (state.notifBannerTimerId !== null) {
-      global.clearTimeout(state.notifBannerTimerId);
-    }
-    state.notifBannerTimerId = global.setTimeout(hidePushBanner, 7500);
-
-    if (sendOsPush) {
-      dispatchOsNotification(badgeLabel, titleText, "blk_" + Date.now(), state.notifTargetTab, null);
-    }
-  }
-
   function openVoicemailFromNotification(id) {
     hidePushBanner();
     closeContactDetail();
@@ -403,26 +942,14 @@
   function renderQuotas() {
     var total = state.messages.length;
     var maxTotal = Storage.MAX_TOTAL_MESSAGES;
-    var maxUser = Storage.MAX_MESSAGES_PER_USER;
-    var caller = getSelectedCaller();
-    var callerSent = getCallerSentCount(caller.id);
-    var totalText = total + " / " + maxTotal + " Recorded";
-    var callerText = (caller.name ? caller.name.split(" ")[0] : "Caller") + ": " + callerSent + " / " + maxUser;
+    var totalText = t("quotaRecorded", { total: total, max: maxTotal });
 
-    els.mailboxQuotaText.textContent = totalText;
-    els.mailboxQuotaPill.classList.toggle("full", total >= maxTotal);
-    els.activeCallerQuotaText.textContent = callerText;
-
-    if (els.promptMailboxQuotaText) els.promptMailboxQuotaText.textContent = totalText;
-    if (els.recordMailboxQuotaText) els.recordMailboxQuotaText.textContent = totalText;
-
-    els.simTotalRecorded.textContent = total + " / " + maxTotal;
-    els.simTotalProgress.style.width = Math.min(100, (total / maxTotal) * 100) + "%";
-    els.simTotalProgress.classList.toggle("full", total >= maxTotal);
-
-    els.simCallerSent.textContent = callerSent + " / " + maxUser;
-    els.simCallerProgress.style.width = Math.min(100, (callerSent / maxUser) * 100) + "%";
-    els.simCallerProgress.classList.toggle("full", callerSent >= maxUser);
+    if (els.mailboxQuotaText) {
+      els.mailboxQuotaText.textContent = totalText;
+    }
+    if (els.mailboxQuotaPill) {
+      els.mailboxQuotaPill.classList.toggle("full", total >= maxTotal);
+    }
 
     if (total > 0) {
       els.unreadBadge.textContent = String(total);
@@ -439,47 +966,6 @@
       els.favoritesBadge.classList.remove("hidden");
     } else {
       els.favoritesBadge.classList.add("hidden");
-    }
-  }
-
-  function renderSimulatorSelect() {
-    var select = els.simCallerSelect;
-    var prev = state.selectedCallerId;
-    var sorted = sortContactsList(state.meta.contacts);
-    select.innerHTML = "";
-    sorted.forEach(function (c) {
-      var opt = document.createElement("option");
-      opt.value = c.id;
-      var sent = getCallerSentCount(c.id);
-      var inter = Storage.getInteraction(state.meta.interactions, c.id);
-      var isBlocked = Storage.isBlockedCaller(state.meta.blockedList, c.id);
-      var isUnwanted = Storage.isUnwantedCaller(state.meta.unwantedList, c.id);
-      var blockedTag = isBlocked ? " [Blocked]" : isUnwanted ? " [Unwanted]" : "";
-      opt.textContent =
-        c.name +
-        " (" +
-        c.phone +
-        ") — " +
-        sent +
-        "/" +
-        Storage.MAX_MESSAGES_PER_USER +
-        " • " +
-        inter.conversations +
-        " conv" +
-        blockedTag;
-      select.appendChild(opt);
-    });
-    if (prev && sorted.some(function (c) { return c.id === prev; })) {
-      select.value = prev;
-    } else if (sorted.length) {
-      state.selectedCallerId = sorted[0].id;
-      select.value = state.selectedCallerId;
-    } else {
-      var emptyOpt = document.createElement("option");
-      emptyOpt.value = "";
-      emptyOpt.textContent = "No saved contacts — use number input below";
-      select.appendChild(emptyOpt);
-      state.selectedCallerId = "";
     }
   }
 
@@ -505,7 +991,7 @@
     await Storage.saveMessage(target);
     Storage.syncStarredIds(state.messages);
     renderAll();
-    showToast(target.starred ? "Added to Favorites" : "Removed from Favorites");
+    showToast(target.starred ? t("toastFavAdded") : t("toastFavRemoved"));
   }
 
   function createVoicemailCard(msg, scope) {
@@ -530,8 +1016,8 @@
     var starBtn = document.createElement("button");
     starBtn.type = "button";
     starBtn.className = "star-btn" + (msg.starred ? " starred" : "");
-    starBtn.setAttribute("aria-label", msg.starred ? "Unstar voicemail" : "Star voicemail");
-    starBtn.title = msg.starred ? "Remove from Favorites" : "Add to Favorites";
+    starBtn.setAttribute("aria-label", msg.starred ? t("unstarAria") : t("starAria"));
+    starBtn.title = msg.starred ? t("unstarAria") : t("starAria");
     starBtn.appendChild(createStarSvg(Boolean(msg.starred)));
     starBtn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -550,14 +1036,14 @@
 
     var badgeMini = document.createElement("span");
     badgeMini.className = "vm-badge-mini";
-    badgeMini.textContent = sentCount + "/" + Storage.MAX_MESSAGES_PER_USER + " sent";
+    badgeMini.textContent = sentCount + "/" + Storage.MAX_MESSAGES_PER_USER + " " + t("sentShort");
 
     nameRow.appendChild(nameEl);
     nameRow.appendChild(badgeMini);
 
     var subEl = document.createElement("div");
     subEl.className = "vm-sub";
-    subEl.textContent = msg.callerPhone + (msg.sourceType === "simulated" ? " • Sim Voice" : "");
+    subEl.textContent = msg.callerPhone;
 
     mainInfo.appendChild(nameRow);
     mainInfo.appendChild(subEl);
@@ -591,7 +1077,7 @@
       transcript.textContent =
         msg.transcript && msg.transcript.trim()
           ? '“' + msg.transcript.trim() + '”'
-          : "Voice Message (" + formatDuration(msg.durationSec) + ") • Caller-only recording";
+          : t("vmFallback", { dur: formatDuration(msg.durationSec) });
       player.appendChild(transcript);
 
       var wave = document.createElement("div");
@@ -628,7 +1114,7 @@
       scrubber.max = "100";
       scrubber.value = String(Math.round(progressRatio * 100));
       scrubber.className = "vm-scrubber";
-      scrubber.setAttribute("aria-label", "Seek voice message");
+      scrubber.setAttribute("aria-label", t("seekVmAria"));
       scrubber.addEventListener("input", function () {
         if (state.playingMessageId !== msg.id) {
           playVoicemail(msg.id, true);
@@ -658,7 +1144,7 @@
       playBtn.type = "button";
       playBtn.className = "play-pill-btn";
       playBtn.textContent = isPlaying ? "❚❚" : "▶";
-      playBtn.setAttribute("aria-label", isPlaying ? "Pause voicemail" : "Play voicemail");
+      playBtn.setAttribute("aria-label", isPlaying ? t("pauseAria") : t("playAria"));
       playBtn.addEventListener("click", function () {
         playVoicemail(msg.id);
       });
@@ -683,7 +1169,7 @@
       var exportBtn = document.createElement("button");
       exportBtn.type = "button";
       exportBtn.className = "icon-action-btn export-btn";
-      exportBtn.textContent = "Move / Save";
+      exportBtn.textContent = t("moveSaveBtn");
       exportBtn.addEventListener("click", function () {
         openExportModal(msg.id);
       });
@@ -691,16 +1177,16 @@
       var callBackBtn = document.createElement("button");
       callBackBtn.type = "button";
       callBackBtn.className = "icon-action-btn callback";
-      callBackBtn.textContent = "Call Back";
+      callBackBtn.textContent = t("callBackBtn");
       callBackBtn.addEventListener("click", function () {
         closeContactDetail();
-        startOutgoingCall({ id: msg.callerId, name: msg.callerName, phone: msg.callerPhone });
+        placeRealCall({ id: msg.callerId, name: msg.callerName, phone: msg.callerPhone });
       });
 
       var delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "icon-action-btn delete";
-      delBtn.textContent = "Delete";
+      delBtn.textContent = t("deleteBtn");
       delBtn.addEventListener("click", function () {
         deleteVoicemail(msg.id);
       });
@@ -740,11 +1226,16 @@
     var matched = combined.filter(function (ec) {
       if (!query) return true;
       var sourceLabel = ec.builtIn ? "built-in" : "personal";
+      var sourceLabelHi = ec.builtIn ? "अंतर्निर्मित" : "निजी";
+      var hiName = ec.builtIn ? (EMERGENCY_NAME_HI[String(ec.id || ec.phone || "")] || "") : "";
       return (
         ec.name.toLowerCase().indexOf(query) !== -1 ||
+        hiName.toLowerCase().indexOf(query) !== -1 ||
         String(ec.phone).toLowerCase().indexOf(query) !== -1 ||
         sourceLabel.indexOf(query) !== -1 ||
-        "emergency".indexOf(query) !== -1
+        sourceLabelHi.indexOf(query) !== -1 ||
+        "emergency".indexOf(query) !== -1 ||
+        "आपातकालीन".indexOf(query) !== -1
       );
     });
 
@@ -776,13 +1267,14 @@
       var titleLine = document.createElement("div");
       titleLine.className = "emergency-row-title-line";
 
+      var displayName = getEmergencyDisplayName(ec);
       var nameEl = document.createElement("span");
       nameEl.className = "emergency-row-name";
-      nameEl.textContent = ec.name;
+      nameEl.textContent = displayName;
 
       var sourcePill = document.createElement("span");
       sourcePill.className = "emergency-source-pill " + (isBuiltIn ? "built-in" : "personal");
-      sourcePill.textContent = isBuiltIn ? "Built-in" : "Personal";
+      sourcePill.textContent = isBuiltIn ? t("builtInBadge") : t("personalBadge");
 
       titleLine.appendChild(nameEl);
       titleLine.appendChild(sourcePill);
@@ -801,8 +1293,8 @@
         var editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "call-chip-btn emergency-edit-btn";
-        editBtn.textContent = "Edit";
-        editBtn.setAttribute("aria-label", "Edit " + ec.name);
+        editBtn.textContent = t("editBtn");
+        editBtn.setAttribute("aria-label", t("editNameAria", { name: displayName }));
         editBtn.addEventListener("click", function (e) {
           e.stopPropagation();
           openContactFormModal(ec);
@@ -813,8 +1305,8 @@
       var callBtn = document.createElement("button");
       callBtn.type = "button";
       callBtn.className = "call-chip-btn emergency-call-btn";
-      callBtn.textContent = "Call";
-      callBtn.setAttribute("aria-label", "Call " + ec.name + " " + ec.phone);
+      callBtn.textContent = t("callBtn");
+      callBtn.setAttribute("aria-label", t("callNameAria", { name: displayName, phone: ec.phone }));
       callBtn.addEventListener("click", function (e) {
         e.stopPropagation();
         dialPhoneNumber(ec.phone);
@@ -876,7 +1368,7 @@
       var hasEntries = Boolean(availableLetters[letter]);
       btn.className = "alpha-index-item" + (hasEntries ? "" : " empty");
       btn.setAttribute("data-index-letter", letter);
-      btn.setAttribute("aria-label", "Jump to " + letter);
+      btn.setAttribute("aria-label", t("jumpToAria", { letter: letter }));
       btn.textContent = letter;
       els.alphaIndexBar.appendChild(btn);
     });
@@ -953,14 +1445,14 @@
       if (c.isFavorite) {
         var favStar = document.createElement("span");
         favStar.className = "contact-fav-star";
-        favStar.setAttribute("aria-label", "Favourited");
+        favStar.setAttribute("aria-label", t("favouritedAria"));
         favStar.textContent = "★";
         titleWrap.appendChild(favStar);
       }
 
       var sub = document.createElement("div");
       sub.className = "row-sub";
-      sub.textContent = c.phone + " • " + (c.label || "Personal");
+      sub.textContent = c.phone + " • " + getLabelDisplay(c.label || "Personal");
 
       var badgesRow = document.createElement("div");
       badgesRow.className = "contact-meta-badges";
@@ -968,21 +1460,21 @@
       if (c.isEmergency) {
         var emergencyTag = document.createElement("span");
         emergencyTag.className = "label-pill emergency-pill";
-        emergencyTag.textContent = "Emergency";
+        emergencyTag.textContent = t("labelEmergency");
         badgesRow.appendChild(emergencyTag);
       }
 
       if (!c.isEmergency || interaction.conversations > 0 || interaction.missed > 0) {
         var activeBadge = document.createElement("span");
         activeBadge.className = getActiveBadgeClass(interaction);
-        activeBadge.textContent = Storage.formatActiveStatus(interaction);
+        activeBadge.textContent = formatActiveStatusLocalized(interaction);
         badgesRow.appendChild(activeBadge);
       }
 
       if (vmCount > 0) {
         var vmTag = document.createElement("span");
         vmTag.className = "quota-tag";
-        vmTag.textContent = vmCount + (vmCount === 1 ? " voicemail" : " voicemails");
+        vmTag.textContent = t(vmCount === 1 ? "vmSingular" : "vmPlural", { n: vmCount });
         badgesRow.appendChild(vmTag);
       }
 
@@ -998,20 +1490,10 @@
       var callBtn = document.createElement("button");
       callBtn.type = "button";
       callBtn.className = "call-chip-btn";
-      callBtn.textContent = "Call";
+      callBtn.textContent = t("callBtn");
       callBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        if (c.isEmergency) {
-          var telNum = String(c.phone || c.id).replace(/[^\d+*#]/g, "");
-          if (telNum) {
-            global.location.href = "tel:" + telNum;
-          }
-          return;
-        }
-        requestNotificationPermissionOnGesture();
-        state.selectedCallerId = c.id;
-        renderAll();
-        startOutgoingCall(c);
+        placeRealCall(c);
       });
 
       right.appendChild(callBtn);
@@ -1027,17 +1509,17 @@
   function getCallTypeMeta(callType) {
     switch (callType) {
       case "outgoing":
-        return { cls: "outgoing", label: "↗ Outgoing" };
+        return { cls: "outgoing", label: t("callOutgoing") };
       case "answered":
-        return { cls: "answered", label: "↙ Incoming (Answered)" };
+        return { cls: "answered", label: t("callAnswered") };
       case "voicemail":
-        return { cls: "voicemail", label: "🎙️ Voicemail Left" };
+        return { cls: "voicemail", label: t("callVoicemail") };
       case "blocked_spam":
-        return { cls: "blocked", label: "🛡️ Blocked (Spam)" };
+        return { cls: "blocked", label: t("callBlockedSpam") };
       case "blocked_unwanted":
-        return { cls: "blocked", label: "🚫 Rejected (Unwanted)" };
+        return { cls: "blocked", label: t("callBlockedUnwanted") };
       default:
-        return { cls: "missed", label: "↙ Missed" };
+        return { cls: "missed", label: t("callMissed") };
     }
   }
 
@@ -1067,11 +1549,9 @@
     els.recentsEmpty.classList.toggle("hidden", !isEmpty);
     if (isEmpty) {
       els.recentsEmptyTitle.textContent =
-        filter === "all" ? "No recent calls" : "No Matching Calls";
+        filter === "all" ? t("recentsEmptyAllTitle") : t("recentsEmptyFilterTitle");
       els.recentsEmptyDesc.textContent =
-        filter === "all"
-          ? "Incoming, outgoing, missed, voicemail, and blocked calls will appear here."
-          : "No calls recorded under this filter yet.";
+        filter === "all" ? t("recentsEmptyAllDesc") : t("recentsEmptyFilterDesc");
     }
 
     filtered.forEach(function (entry) {
@@ -1136,7 +1616,7 @@
       if (!savedContact) {
         var unsavedTag = document.createElement("span");
         unsavedTag.className = "vm-badge-mini";
-        unsavedTag.textContent = "Tap to Save";
+        unsavedTag.textContent = t("tapToSave");
         badgeWrap.appendChild(unsavedTag);
       }
 
@@ -1153,8 +1633,8 @@
         var playVmBtn = document.createElement("button");
         playVmBtn.type = "button";
         playVmBtn.className = "play-vm-chip";
-        playVmBtn.textContent = "▶ Play";
-        playVmBtn.title = "Play recorded voicemail";
+        playVmBtn.textContent = t("playChip");
+        playVmBtn.title = t("playVmTitle");
         playVmBtn.addEventListener("click", function (e) {
           e.stopPropagation();
           openVoicemailFromNotification(entry.voicemailId);
@@ -1165,11 +1645,10 @@
       var callBtn = document.createElement("button");
       callBtn.type = "button";
       callBtn.className = "call-chip-btn";
-      callBtn.textContent = "Call";
+      callBtn.textContent = t("callBtn");
       callBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        requestNotificationPermissionOnGesture();
-        startOutgoingCall(
+        placeRealCall(
           savedContact || { id: entry.callerId, name: displayName, phone: displayPhone }
         );
       });
@@ -1210,15 +1689,22 @@
     var logs = state.meta.blockedLogs || [];
 
     if (els.blockedSectionCountPill) {
-      els.blockedSectionCountPill.textContent = blockedList.length + " blocked • " + logs.length + " log";
+      els.blockedSectionCountPill.textContent = t("blockedCountPill", {
+        blocked: blockedList.length,
+        logs: logs.length
+      });
     }
     if (els.unwantedSectionCountPill) {
-      els.unwantedSectionCountPill.textContent = unwanted.length + " unwanted";
+      els.unwantedSectionCountPill.textContent = t("unwantedCountPill", {
+        count: unwanted.length
+      });
     }
 
     // 1. Blocked Contacts List
-    els.blockedContactsCountLabel.textContent =
-      blockedList.length + (blockedList.length === 1 ? " number" : " numbers");
+    els.blockedContactsCountLabel.textContent = t(
+      blockedList.length === 1 ? "numSingular" : "numPlural",
+      { n: blockedList.length }
+    );
     els.blockedContactsList.innerHTML = "";
     els.blockedContactsEmpty.classList.toggle("hidden", blockedList.length > 0);
 
@@ -1241,7 +1727,7 @@
 
       var sub = document.createElement("div");
       sub.className = "row-sub";
-      sub.textContent = item.phone + " • Full block (silently dropped)";
+      sub.textContent = t("fullBlockSub", { phone: item.phone });
 
       info.appendChild(title);
       info.appendChild(sub);
@@ -1253,7 +1739,7 @@
       var unblockBtn = document.createElement("button");
       unblockBtn.type = "button";
       unblockBtn.className = "call-chip-btn";
-      unblockBtn.textContent = "Unblock";
+      unblockBtn.textContent = t("unblockBtn");
       unblockBtn.addEventListener("click", function () {
         unblockBlockedNumber(item.id, item);
       });
@@ -1265,8 +1751,10 @@
     });
 
     // 2. Unwanted List
-    els.unwantedCountLabel.textContent =
-      unwanted.length + (unwanted.length === 1 ? " number" : " numbers");
+    els.unwantedCountLabel.textContent = t(
+      unwanted.length === 1 ? "numSingular" : "numPlural",
+      { n: unwanted.length }
+    );
     els.unwantedList.innerHTML = "";
     els.unwantedEmpty.classList.toggle("hidden", unwanted.length > 0);
 
@@ -1289,7 +1777,7 @@
 
       var sub = document.createElement("div");
       sub.className = "row-sub";
-      sub.textContent = item.phone + " • Busy announcement → Missed Call";
+      sub.textContent = t("unwantedSub", { phone: item.phone });
 
       info.appendChild(title);
       info.appendChild(sub);
@@ -1301,7 +1789,7 @@
       var restoreBtn = document.createElement("button");
       restoreBtn.type = "button";
       restoreBtn.className = "call-chip-btn";
-      restoreBtn.textContent = "Remove";
+      restoreBtn.textContent = t("removeBtn");
       restoreBtn.addEventListener("click", function () {
         removeUnwantedNumber(item.id, item);
       });
@@ -1313,8 +1801,10 @@
     });
 
     var logs = state.meta.blockedLogs || [];
-    els.blockedLogsCountLabel.textContent =
-      logs.length + (logs.length === 1 ? " event" : " events");
+    els.blockedLogsCountLabel.textContent = t(
+      logs.length === 1 ? "eventSingular" : "eventPlural",
+      { n: logs.length }
+    );
     els.blockedLogsList.innerHTML = "";
     els.blockedLogsEmpty.classList.toggle("hidden", logs.length > 0);
 
@@ -1340,14 +1830,14 @@
 
       var badge = document.createElement("span");
       badge.className = log.type === "unwanted" ? "unwanted-badge" : "spam-badge";
-      badge.textContent = log.badge || (log.type === "spam" ? "Spam Detected" : log.type === "blocked" ? "Blocked Contact" : "Unwanted List");
+      badge.textContent = log.badge || (log.type === "spam" ? t("spamBadge") : log.type === "blocked" ? t("blockedContactBadge") : t("unwantedListBadge"));
 
       titleRow.appendChild(title);
       titleRow.appendChild(badge);
 
       var sub = document.createElement("div");
       sub.className = "row-sub";
-      sub.textContent = log.callerPhone + " • " + (log.reason || "Automatically rejected");
+      sub.textContent = log.callerPhone + " • " + (log.reason || t("autoRejected"));
 
       info.appendChild(titleRow);
       info.appendChild(sub);
@@ -1398,7 +1888,7 @@
 
     els.contactDetailAvatar.textContent = Storage.getInitials(contact.name);
     els.contactDetailName.textContent = contact.name;
-    els.contactDetailLabelBadge.textContent = contact.label || "Personal";
+    els.contactDetailLabelBadge.textContent = getLabelDisplay(contact.label || "Personal");
     els.contactDetailPhone.textContent = contact.phone;
 
     if (contact.email) {
@@ -1416,59 +1906,45 @@
     }
 
     els.contactDetailActiveBadge.className = getActiveBadgeClass(interaction);
-    els.contactDetailActiveBadge.textContent = Storage.formatActiveStatus(interaction);
+    els.contactDetailActiveBadge.textContent = formatActiveStatusLocalized(interaction);
 
     els.contactDetailCountBadge.textContent =
       contactMsgs.length === 0
-        ? "No voicemails"
-        : contactMsgs.length + (contactMsgs.length === 1 ? " voicemail" : " voicemails");
+        ? t("noVoicemails")
+        : t(contactMsgs.length === 1 ? "vmSingular" : "vmPlural", { n: contactMsgs.length });
     els.contactDetailCountBadge.className =
       "quota-tag" + (contactMsgs.length === 0 ? " empty-tag" : "");
 
     if (isBlocked) {
       els.contactDetailStatusBadge.className = "spam-badge";
-      els.contactDetailStatusBadge.textContent = "Blocked";
+      els.contactDetailStatusBadge.textContent = t("statusBlocked");
     } else if (isUnwanted) {
       els.contactDetailStatusBadge.className = "unwanted-badge";
-      els.contactDetailStatusBadge.textContent = "Unwanted";
+      els.contactDetailStatusBadge.textContent = t("statusUnwanted");
     } else {
       els.contactDetailStatusBadge.className = "hidden";
       els.contactDetailStatusBadge.textContent = "";
     }
 
-    els.contactDetailStats.textContent =
-      interaction.answered +
-      " answered • " +
-      interaction.missed +
-      " missed • " +
-      sent +
-      "/" +
-      Storage.MAX_MESSAGES_PER_USER +
-      " voicemails sent";
+    els.contactDetailStats.textContent = t("statsLine", {
+      ans: interaction.answered,
+      miss: interaction.missed,
+      sent: sent,
+      max: Storage.MAX_MESSAGES_PER_USER
+    });
 
-    els.contactDetailUnwantedBtn.textContent = isUnwanted ? "✓ Remove from Unwanted" : "🔕 Add to Unwanted";
-    els.contactDetailBlockBtn.textContent = isBlocked ? "✓ Unblock" : "🚫 Block Contact";
+    els.contactDetailUnwantedBtn.textContent = isUnwanted ? t("profileUnwantedRemove") : t("profileUnwantedAdd");
+    els.contactDetailBlockBtn.textContent = isBlocked ? t("profileBlockRemove") : t("profileBlockAdd");
 
     els.contactDetailCallBtn.onclick = function () {
-      if (contact.isEmergency) {
-        var telNum = String(contact.phone || contact.id).replace(/[^\d+*#]/g, "");
-        if (telNum) {
-          global.location.href = "tel:" + telNum;
-        }
-        return;
-      }
-      requestNotificationPermissionOnGesture();
-      closeContactDetail();
-      state.selectedCallerId = contact.id;
-      renderAll();
-      startOutgoingCall(contact);
+      placeRealCall(contact);
     };
 
     if (els.contactDetailFavoriteBtn) {
       var isFav = Boolean(contact.isFavorite);
       els.contactDetailFavoriteBtn.className = "profile-action-btn fav-btn" + (isFav ? " active" : "");
       els.contactDetailFavoriteBtn.setAttribute("aria-pressed", isFav ? "true" : "false");
-      els.contactDetailFavoriteBtn.textContent = isFav ? "★ Favourited" : "☆ Add to Favourites";
+      els.contactDetailFavoriteBtn.textContent = isFav ? t("profileFavActive") : t("profileFavAdd");
       els.contactDetailFavoriteBtn.onclick = async function () {
         contact.isFavorite = !contact.isFavorite;
         Storage.upsertContactMetadata(contact.id, contact.nativeId, {
@@ -1476,7 +1952,7 @@
         });
         await Storage.saveMeta(state.meta);
         renderAll();
-        showToast(contact.isFavorite ? "Added to Favourites" : "Removed from Favourites");
+        showToast(contact.isFavorite ? t("toastFavAdded") : t("toastFavRemoved"));
       };
     }
 
@@ -1519,15 +1995,15 @@
     if (els.contactFormEmergencyBtn) {
       els.contactFormEmergencyBtn.classList.toggle("active", selected);
       els.contactFormEmergencyBtn.setAttribute("aria-pressed", selected ? "true" : "false");
-      els.contactFormEmergencyBtn.textContent = selected ? "✓ Added to Emergency" : "Add to Emergency";
+      els.contactFormEmergencyBtn.textContent = selected ? t("emergencyBarAdded") : t("emergencyBarAdd");
     }
   }
 
   function openContactFormModal(contactToEdit) {
     var isEditing = Boolean(contactToEdit && contactToEdit.id);
     state.editingContactId = isEditing ? contactToEdit.id : null;
-    els.contactFormTitle.textContent = isEditing ? "Edit Contact" : "New Contact";
-    els.contactFormSubmitBtn.textContent = isEditing ? "Save Changes" : "Save Contact";
+    els.contactFormTitle.textContent = isEditing ? t("editContactTitle") : t("newContactTitle");
+    els.contactFormSubmitBtn.textContent = isEditing ? t("saveChangesBtn") : t("saveContactBtn");
     els.contactFormName.value = contactToEdit ? (contactToEdit.name || "") : "";
     els.contactFormPhone.value = contactToEdit ? (contactToEdit.phone || "") : "";
     els.contactFormEmail.value = contactToEdit ? (contactToEdit.email || "") : "";
@@ -1547,12 +2023,10 @@
 
   function openConfirmDeleteModal(contact) {
     state.pendingDeleteContactId = contact.id;
-    els.confirmDeleteText.textContent =
-      "Delete \"" +
-      contact.name +
-      "\" (" +
-      contact.phone +
-      ")? Existing voicemails left by this caller will be kept in Voicemails.";
+    els.confirmDeleteText.textContent = t("deleteConfirmMsg", {
+      name: contact.name,
+      phone: contact.phone
+    });
     els.confirmDeleteModal.classList.remove("hidden");
   }
 
@@ -1565,7 +2039,7 @@
 
   function openConfirmClearHistoryModal() {
     if (!(state.meta.callHistory && state.meta.callHistory.length)) {
-      showToast("Call history is already empty.");
+      showToast(t("toastHistoryEmpty"));
       return;
     }
     els.confirmClearHistoryModal.classList.remove("hidden");
@@ -1580,7 +2054,7 @@
   async function addNumberToBlocked(name, phone) {
     var norm = Storage.normalizeCallerId(phone);
     if (Storage.isBlockedCaller(state.meta.blockedList, norm)) {
-      showToast("This contact is already Blocked.");
+      showToast(t("toastAlreadyBlocked"));
       return;
     }
     if (!state.meta.blockedList) state.meta.blockedList = [];
@@ -1605,7 +2079,7 @@
     });
     await Storage.saveMeta(state.meta);
     renderAll();
-    showToast("Blocked " + (name || phone) + " (Full Block)");
+    showToast(t("toastBlocked", { name: name || phone }));
   }
 
   async function unblockBlockedNumber(id, itemMeta) {
@@ -1631,13 +2105,13 @@
     });
     await Storage.saveMeta(state.meta);
     renderAll();
-    showToast("Unblocked " + ((itemMeta && (itemMeta.name || itemMeta.phone)) || norm));
+    showToast(t("toastUnblocked", { name: (itemMeta && (itemMeta.name || itemMeta.phone)) || norm }));
   }
 
   async function addNumberToUnwanted(name, phone) {
     var norm = Storage.normalizeCallerId(phone);
     if (Storage.isUnwantedCaller(state.meta.unwantedList, norm)) {
-      showToast("This number is already on your Unwanted List.");
+      showToast(t("toastAlreadyUnwanted"));
       return;
     }
     // Keep Blocked and Unwanted mutually exclusive
@@ -1661,7 +2135,7 @@
     });
     await Storage.saveMeta(state.meta);
     renderAll();
-    showToast("Added " + (name || phone) + " to Unwanted List");
+    showToast(t("toastUnwantedAdded", { name: name || phone }));
   }
 
   async function removeUnwantedNumber(id, itemMeta) {
@@ -1687,17 +2161,12 @@
     });
     await Storage.saveMeta(state.meta);
     renderAll();
-    showToast("Removed " + ((itemMeta && (itemMeta.name || itemMeta.phone)) || norm) + " from Unwanted List.");
+    showToast(t("toastUnwantedRemoved", { name: (itemMeta && (itemMeta.name || itemMeta.phone)) || norm }));
   }
 
   function renderSettings() {
     var s = state.meta.settings;
-    els.ringTimeoutSelect.value = String(s.ringTimeoutSec);
-    els.maxRecordSelect.value = String(s.maxRecordSec);
-    els.audioSourceSelect.value = s.audioSource;
-    els.speakGreetingToggle.checked = Boolean(s.speakGreeting);
     els.autoBlockSpamToggle.checked = s.autoBlockSpam !== false;
-    els.greetingInput.value = s.greetingText;
     if (els.themeSelect) {
       els.themeSelect.value = s.theme || Storage.getSavedTheme();
     }
@@ -1706,7 +2175,6 @@
 
   function renderAll() {
     renderQuotas();
-    renderSimulatorSelect();
     renderContacts();
     renderRecents();
     renderVoicemails();
@@ -1753,7 +2221,7 @@
       if (audioPlayer.paused) {
         audioPlayer.volume = 1.0;
         audioPlayer.play().catch(function () {
-          showToast("Tap play again to listen to voice message.");
+          showToast(t("toastTapPlayAgain"));
         });
       } else {
         audioPlayer.pause();
@@ -1764,7 +2232,7 @@
 
     var url = getMessageAudioUrl(msg);
     if (!url) {
-      showToast("Audio clip unavailable for this message.");
+      showToast(t("toastAudioUnavailable"));
       return;
     }
     state.playingMessageId = id;
@@ -1775,7 +2243,7 @@
     audioPlayer.playbackRate = state.playbackRate;
     audioPlayer.load();
     audioPlayer.play().catch(function () {
-      showToast("Tap play again to allow audio playback.");
+      showToast(t("toastTapAllowAudio"));
     });
     renderAll();
   }
@@ -1826,7 +2294,7 @@
       return m.id === msgId;
     });
     if (!msg || !msg.blob) {
-      showToast("Audio file is unavailable for this message.");
+      showToast(t("toastAudioUnavailable"));
       return;
     }
     state.exportMessageId = msgId;
@@ -1862,7 +2330,7 @@
       await global.navigator.share({
         files: [file],
         title: titleText,
-        text: "Voice message from " + msg.callerName + " (" + formatDuration(msg.durationSec) + ")"
+        text: t("shareText", { name: msg.callerName, dur: formatDuration(msg.durationSec) })
       });
       return { status: "shared" };
     } catch (err) {
@@ -1880,8 +2348,8 @@
     if (!msg || !msg.blob) return;
     var filename = buildExportFilename(msg);
     downloadBlobFile(msg.blob, filename);
-    showExportTip("Saved \"" + filename + "\" directly to your device Downloads / Files folder.");
-    showToast("Saved " + filename);
+    showExportTip(t("tipSavedFile", { file: filename }));
+    showToast(t("toastSavedFile", { file: filename }));
   }
 
   async function handleExportToDrive() {
@@ -1890,9 +2358,9 @@
     });
     if (!msg || !msg.blob) return;
     var filename = buildExportFilename(msg);
-    var res = await tryWebShareAudio(msg, filename, "Save Voicemail to Google Drive");
+    var res = await tryWebShareAudio(msg, filename, t("shareDriveTitle"));
     if (res.status === "shared") {
-      showToast("Shared voicemail to Google Drive.");
+      showToast(t("toastSharedDrive"));
       closeExportModal();
       return;
     }
@@ -1900,11 +2368,7 @@
 
     downloadBlobFile(msg.blob, filename);
     global.open("https://drive.google.com/drive/my-drive", "_blank", "noopener,noreferrer");
-    showExportTip(
-      "Downloaded \"" +
-        filename +
-        "\" and opened Google Drive in a new tab. Click '+ New → File upload' (or drag the downloaded file) to save it to Drive."
-    );
+    showExportTip(t("tipDriveDesktop", { file: filename }));
   }
 
   async function handleExportToRecorderApp() {
@@ -1913,20 +2377,16 @@
     });
     if (!msg || !msg.blob) return;
     var filename = buildExportFilename(msg);
-    var res = await tryWebShareAudio(msg, filename, "Open Voicemail in Recorder / Audio App");
+    var res = await tryWebShareAudio(msg, filename, t("shareRecorderTitle"));
     if (res.status === "shared") {
-      showToast("Sent voicemail to selected audio app.");
+      showToast(t("toastSharedAudioApp"));
       closeExportModal();
       return;
     }
     if (res.status === "aborted") return;
 
     downloadBlobFile(msg.blob, filename);
-    showExportTip(
-      "Desktop browsers restrict direct app handoff. Downloaded \"" +
-        filename +
-        "\" — double-click it in your Downloads folder to open it in your default Recorder / Media Player app."
-    );
+    showExportTip(t("tipRecorderDesktop", { file: filename }));
   }
 
   async function deleteVoicemail(id) {
@@ -1945,7 +2405,7 @@
     await Storage.deleteMessage(id);
     Storage.syncStarredIds(state.messages);
     renderAll();
-    showToast("Voicemail deleted (" + state.messages.length + "/" + Storage.MAX_TOTAL_MESSAGES + " stored)");
+    showToast(t("toastVmDeleted", { count: state.messages.length, max: Storage.MAX_TOTAL_MESSAGES }));
   }
 
   async function logCallHistory(entry) {
@@ -1969,635 +2429,35 @@
     await Storage.saveMeta(state.meta);
   }
 
-  async function addBlockedLog(caller, type, badge, reason, options) {
-    var opts = options || {};
-    if (!state.meta.blockedLogs) state.meta.blockedLogs = [];
-    state.meta.blockedLogs.unshift({
-      id: "blk_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6),
-      callerId: Storage.normalizeCallerId(caller.id || caller.phone),
-      callerName: caller.name || caller.phone,
-      callerPhone: caller.phone,
-      type: type,
-      badge: badge,
-      reason: reason,
-      timestamp: Date.now()
-    });
-    if (state.meta.blockedLogs.length > 50) {
-      state.meta.blockedLogs = state.meta.blockedLogs.slice(0, 50);
-    }
-
-    if (opts.silent) {
-      await Storage.saveMeta(state.meta);
+  async function placeRealCall(caller) {
+    if (!caller) return;
+    var normId = Storage.normalizeCallerId(caller.id || caller.phone);
+    var phone = String(caller.phone || caller.id || "").trim();
+    var telNum = phone.replace(/[^\d+*#]/g, "");
+    if (!telNum) {
+      showToast(t("toastNoValidNumber"));
       return;
     }
 
-    await recordInteraction(caller.id || caller.phone, "blocked");
-    if (type === "spam") {
-      await logCallHistory({
-        callerId: caller.id || caller.phone,
-        callerName: caller.name || caller.phone,
-        callerPhone: caller.phone,
-        callType: "blocked_spam",
-        detail: reason
-      });
-    }
-  }
-
-  function clearCallTimers() {
-    if (state.ringIntervalId !== null) {
-      global.clearInterval(state.ringIntervalId);
-      state.ringIntervalId = null;
-    }
-    if (state.promptIntervalId !== null) {
-      global.clearInterval(state.promptIntervalId);
-      state.promptIntervalId = null;
-    }
-    if (state.activeCallTimerId !== null) {
-      global.clearInterval(state.activeCallTimerId);
-      state.activeCallTimerId = null;
-    }
-    if (state.outgoingTimerId !== null) {
-      global.clearInterval(state.outgoingTimerId);
-      state.outgoingTimerId = null;
-    }
-    if (state.busyTimerId !== null) {
-      global.clearTimeout(state.busyTimerId);
-      state.busyTimerId = null;
-    }
-    if (state.recordIntervalId !== null) {
-      global.clearInterval(state.recordIntervalId);
-      state.recordIntervalId = null;
-    }
-    if (state.promptKeyHandler) {
-      document.removeEventListener("keydown", state.promptKeyHandler);
-      state.promptKeyHandler = null;
-    }
-    AudioEngine.stopRingtone();
-    AudioEngine.stopSpeech();
-  }
-
-  function hideAllOverlays() {
-    els.incomingCallOverlay.classList.add("hidden");
-    els.activeCallOverlay.classList.add("hidden");
-    els.outgoingCallOverlay.classList.add("hidden");
-    els.voicemailPromptOverlay.classList.add("hidden");
-    els.voicemailRecordOverlay.classList.add("hidden");
-    els.quotaBlockedOverlay.classList.add("hidden");
-    els.busyCallOverlay.classList.add("hidden");
-  }
-
-  function startOutgoingCall(caller) {
-    if (state.inCallFlow) {
-      showToast("A call or recording is already in progress.");
+    if (!caller.isEmergency && Storage.isBlockedCaller(state.meta.blockedList, normId)) {
+      showToast(t("toastBlockedCallPrevent"));
       return;
     }
 
-    var callerObj = {
-      id: Storage.normalizeCallerId(caller.id || caller.phone),
-      name: caller.name || caller.phone,
-      phone: caller.phone || caller.id
-    };
-    var saved = findContactByNumber(callerObj.id);
-    if (saved) {
-      callerObj.name = saved.name;
-      callerObj.phone = saved.phone;
-    }
-
-    if (Storage.isBlockedCaller(state.meta.blockedList, callerObj.id)) {
-      showToast("Contact is Blocked. Unblock them in Profile or Settings to place a call.");
-      return;
-    }
-
-    AudioEngine.unlockAudioAndSpeech();
-    state.flowToken += 1;
-    var token = state.flowToken;
-    state.inCallFlow = true;
-
-    hideAllOverlays();
-    els.outgoingAvatar.textContent = Storage.getInitials(callerObj.name);
-    els.outgoingCallStatus.textContent = "Calling...";
-    els.outgoingCallerName.textContent = callerObj.name;
-    els.outgoingCallerNumber.textContent = callerObj.phone;
-    els.outgoingCallTimer.textContent = "00:00";
-    els.outgoingCallOverlay.classList.remove("hidden");
-    setDynamicIsland("ringing", "Calling...");
-
-    var seconds = 0;
-    var connected = false;
-    state.outgoingTimerId = global.setInterval(function () {
-      if (state.flowToken !== token) return;
-      seconds += 1;
-      if (!connected && seconds >= 2) {
-        connected = true;
-        els.outgoingCallStatus.textContent = "Connected";
-        setDynamicIsland("ringing", "On Call");
-      }
-      els.outgoingCallTimer.textContent = formatDuration(seconds);
-    }, 1000);
-
-    els.endOutgoingCallBtn.onclick = async function () {
-      if (state.flowToken !== token) return;
-      clearCallTimers();
-      hideAllOverlays();
-      setDynamicIsland("idle", "Ready");
-      state.inCallFlow = false;
-
-      var talkSec = Math.max(1, seconds);
-      var updated = await recordInteraction(callerObj.id, "answered");
-      await logCallHistory({
-        callerId: callerObj.id,
-        callerName: callerObj.name,
-        callerPhone: callerObj.phone,
-        callType: "outgoing",
-        durationSec: talkSec
-      });
-      renderAll();
-      showToast("Outgoing call ended (" + formatDuration(talkSec) + ") • " + Storage.formatActiveStatus(updated));
-    };
-  }
-
-  async function startIncomingCall(caller, options) {
-    var opts = options || {};
-    if (state.inCallFlow) {
-      showToast("A call or recording is already in progress.");
-      return;
-    }
-
-    var callerObj = {
-      id: Storage.normalizeCallerId(caller.id || caller.phone),
-      name: caller.name || caller.phone,
-      phone: caller.phone || caller.id
-    };
-    var displayName = callerObj.name && callerObj.name !== callerObj.phone
-      ? callerObj.name
-      : callerObj.phone;
-
-    // 1. Check Blocked Contacts (Full Block) -> Silently drop immediately (no ring, no prompt, no busy msg, no conversation increment)
-    if (Storage.isBlockedCaller(state.meta.blockedList, callerObj.id)) {
-      await addBlockedLog(callerObj, "blocked", "Blocked Contact", "Silently dropped (Full Block)", { silent: true });
-      renderAll();
-      return;
-    }
-
-    // 2. Check Unwanted List (Soft Reject) -> Busy announcement ("The user is busy on another call."), logged & notified strictly as Missed Call
-    if (Storage.isUnwantedCaller(state.meta.unwantedList, callerObj.id)) {
-      AudioEngine.unlockAudioAndSpeech();
-      var busyText = "The user is busy on another call.";
-
-      await recordInteraction(callerObj.id, "missed");
-      await logCallHistory({
-        callerId: callerObj.id,
-        callerName: callerObj.name,
-        callerPhone: callerObj.phone,
-        callType: "missed"
-      });
-      renderAll();
-
-      // Show Missed Call banner + OS Notification (never mentioning Rejected or Unwanted)
-      var missedTitle = "Missed Call from " + displayName;
-      triggerAlertNotification("MISSED CALL", missedTitle, "Tap to view Recents", "recents", true);
-
-      // Show & speak caller busy announcement without ringing or Press 1 prompt
-      state.flowToken += 1;
-      var busyToken = state.flowToken;
-      state.inCallFlow = true;
-      hideAllOverlays();
-      els.busyAvatar.textContent = Storage.getInitials(callerObj.name);
-      els.busyCallerName.textContent = callerObj.name;
-      els.busyCallerNumber.textContent = callerObj.phone;
-      els.busyAnnouncementText.textContent = "“" + busyText + "”";
-      els.busyCallOverlay.classList.remove("hidden");
-      setDynamicIsland("idle", "Busy");
-      AudioEngine.speakText(busyText, state.meta.settings.speakGreeting);
-
-      function closeBusyScreen() {
-        if (state.flowToken !== busyToken) return;
-        clearCallTimers();
-        hideAllOverlays();
-        setDynamicIsland("idle", "Ready");
-        state.inCallFlow = false;
-      }
-
-      els.dismissBusyBtn.onclick = closeBusyScreen;
-      state.busyTimerId = global.setTimeout(closeBusyScreen, 3000);
-      return;
-    }
-
-    // 3. Auto-Detect & Auto-Block Spam Calls
-    if (state.meta.settings.autoBlockSpam !== false) {
-      var spamCheck = Storage.detectSpamCaller(callerObj, state.meta.interactions);
-      if (spamCheck.isSpam) {
-        var reasonText = spamCheck.reasons.join(" • ");
-        await addBlockedLog(callerObj, "spam", "Spam Detected", reasonText);
-        renderAll();
-        var spamMsg = "Blocked Spam Call: " + displayName + " has been automatically blocked.";
-        triggerAlertNotification("SPAM BLOCKED", spamMsg, reasonText, "settings", true);
-        showToast(spamMsg);
-        return;
-      }
-    }
-
-    AudioEngine.unlockAudioAndSpeech();
-    state.flowToken += 1;
-    var token = state.flowToken;
-    state.inCallFlow = true;
-
-    if (opts.skipRing) {
-      triggerUnansweredVoicemail(callerObj, token);
-      return;
-    }
-
-    var interaction = Storage.getInteraction(state.meta.interactions, callerObj.id);
-    var remaining = Number(state.meta.settings.ringTimeoutSec) || 8;
-    els.incomingAvatar.textContent = Storage.getInitials(callerObj.name);
-    els.incomingCallerName.textContent = callerObj.name;
-    els.incomingCallerNumber.textContent = callerObj.phone;
-    els.incomingActiveBadge.textContent = Storage.formatActiveStatus(interaction);
-    els.ringCountdownSec.textContent = String(remaining);
-
-    hideAllOverlays();
-    els.incomingCallOverlay.classList.remove("hidden");
-    setDynamicIsland("ringing", "Incoming Call");
-    AudioEngine.startRingtone();
-
-    state.ringIntervalId = global.setInterval(function () {
-      if (state.flowToken !== token) return;
-      remaining -= 1;
-      els.ringCountdownSec.textContent = String(Math.max(0, remaining));
-      if (remaining <= 0) {
-        clearCallTimers();
-        triggerUnansweredVoicemail(callerObj, token);
-      }
-    }, 1000);
-
-    els.acceptCallBtn.onclick = function () {
-      if (state.flowToken !== token) return;
-      acceptIncomingCall(callerObj, token);
-    };
-
-    els.declineCallBtn.onclick = function () {
-      if (state.flowToken !== token) return;
-      clearCallTimers();
-      triggerUnansweredVoicemail(callerObj, token);
-    };
-
-    els.skipToVoicemailBtn.onclick = function () {
-      if (state.flowToken !== token) return;
-      clearCallTimers();
-      triggerUnansweredVoicemail(callerObj, token);
-    };
-  }
-
-  async function acceptIncomingCall(caller, token) {
-    clearCallTimers();
-    hideAllOverlays();
-    els.activeCallOverlay.classList.remove("hidden");
-    els.activeCallAvatar.textContent = Storage.getInitials(caller.name);
-    els.activeCallName.textContent = caller.name;
-    els.activeCallTimer.textContent = "00:00";
-    setDynamicIsland("ringing", "On Call");
-
-    var seconds = 0;
-    state.activeCallTimerId = global.setInterval(function () {
-      if (state.flowToken !== token) return;
-      seconds += 1;
-      els.activeCallTimer.textContent = formatDuration(seconds);
-    }, 1000);
-
-    var updated = await recordInteraction(caller.id, "answered");
-    renderAll();
-
-    els.endActiveCallBtn.onclick = async function () {
-      if (state.flowToken !== token) return;
-      clearCallTimers();
-      hideAllOverlays();
-      setDynamicIsland("idle", "Ready");
-      state.inCallFlow = false;
-      await logCallHistory({
-        callerId: caller.id,
-        callerName: caller.name,
-        callerPhone: caller.phone,
-        callType: "answered",
-        durationSec: Math.max(1, seconds)
-      });
-      renderAll();
-      showToast("Call ended (" + formatDuration(seconds) + ") • " + Storage.formatActiveStatus(updated));
-    };
-  }
-
-  async function triggerUnansweredVoicemail(caller, token) {
-    if (state.flowToken !== token) return;
-    hideAllOverlays();
-
-    var quota = Storage.checkQuota(state.messages, state.meta.senderCounts, caller.id);
-    if (!quota.allowed) {
-      await recordInteraction(caller.id, "missed");
-      await logCallHistory({
-        callerId: caller.id,
-        callerName: caller.name,
-        callerPhone: caller.phone,
-        callType: "missed"
-      });
-      renderAll();
-      els.blockedTitle.textContent = quota.title;
-      els.blockedReasonText.textContent = quota.message;
-      els.quotaBlockedOverlay.classList.remove("hidden");
-      setDynamicIsland("idle", "Limit Reached");
-      AudioEngine.speakText(quota.message, state.meta.settings.speakGreeting);
-
-      els.dismissBlockedBtn.onclick = function () {
-        AudioEngine.stopSpeech();
-        hideAllOverlays();
-        setDynamicIsland("idle", "Ready");
-        state.inCallFlow = false;
-      };
-      return;
-    }
-
-    // 3-Prompt "Press 1" Gate (0s, 10s, 20s across 30s)
-    var promptText =
-      state.meta.settings.greetingText ||
-      "The person you are calling is unavailable. If you would like to leave a message, press 1.";
-    var totalWindowSec = 30;
-    var intervalSec = 10;
-    var elapsed = 0;
-    var promptAccepted = false;
-
-    var activeCallerSent = getCallerSentCount(caller.id);
-    var activeCallerFirst = caller.name ? caller.name.split(" ")[0] : "Caller";
-    els.promptCallerName.textContent = caller.name;
-    els.promptCallerNumber.textContent = caller.phone;
-    els.promptGreetingText.textContent = "“" + promptText + "”";
-    els.promptAttemptLabel.textContent = "Prompt Attempt 1 / 3";
-    els.promptCountdownText.textContent = "10s (30s total)";
-    els.promptProgressBar.style.width = "100%";
-    els.promptMailboxQuotaText.textContent = state.messages.length + " / " + Storage.MAX_TOTAL_MESSAGES + " Recorded";
-    els.promptCallerQuotaText.textContent = activeCallerFirst + ": " + activeCallerSent + " / " + Storage.MAX_MESSAGES_PER_USER;
-    els.voicemailPromptOverlay.classList.remove("hidden");
-    setDynamicIsland("ringing", "Press 1 to Record");
-
-    function updatePromptUi(secElapsed) {
-      var attempt = Math.min(3, Math.floor(secElapsed / intervalSec) + 1);
-      var attemptRem = intervalSec - (secElapsed % intervalSec);
-      var totalRem = Math.max(0, totalWindowSec - secElapsed);
-      els.promptAttemptLabel.textContent = "Prompt Attempt " + attempt + " / 3";
-      els.promptCountdownText.textContent = attemptRem + "s (" + totalRem + "s total)";
-      els.promptProgressBar.style.width = ((totalRem / totalWindowSec) * 100) + "%";
-    }
-
-    function speakPromptAttempt() {
-      if (promptAccepted || state.flowToken !== token) return;
-      AudioEngine.speakText(promptText, state.meta.settings.speakGreeting);
-    }
-
-    function acceptPromptAndRecord() {
-      if (promptAccepted || state.flowToken !== token) return;
-      promptAccepted = true;
-      clearCallTimers();
-      AudioEngine.unlockAudioAndSpeech();
-      AudioEngine.playDtmfTone("1");
-      global.setTimeout(function () {
-        if (state.flowToken !== token) return;
-        startCallerVoicemailRecording(caller, token);
-      }, 220);
-    }
-
-    function handleKeypadDigit(digit) {
-      if (promptAccepted || state.flowToken !== token) return;
-      if (digit === "1") {
-        acceptPromptAndRecord();
-      } else {
-        AudioEngine.playDtmfTone(digit);
-        showToast("Press 1 to leave a voice message.");
-      }
-    }
-
-    var keys = els.inCallKeypad.querySelectorAll(".dtmf-key");
-    keys.forEach(function (btn) {
-      btn.onclick = function () {
-        handleKeypadDigit(btn.getAttribute("data-digit"));
-      };
-    });
-
-    state.promptKeyHandler = function (e) {
-      if (promptAccepted || state.flowToken !== token) return;
-      if (e.key === "1" || e.code === "Numpad1") {
-        e.preventDefault();
-        acceptPromptAndRecord();
-      }
-    };
-    document.addEventListener("keydown", state.promptKeyHandler);
-
-    els.cancelPromptCallBtn.onclick = async function () {
-      if (promptAccepted || state.flowToken !== token) return;
-      promptAccepted = true;
-      clearCallTimers();
-      hideAllOverlays();
-      setDynamicIsland("idle", "Ready");
-      state.inCallFlow = false;
-      await recordInteraction(caller.id, "missed");
-      await logCallHistory({
-        callerId: caller.id,
-        callerName: caller.name,
-        callerPhone: caller.phone,
-        callType: "missed"
-      });
-      renderAll();
-      showToast("Call ended with no voicemail recorded.");
-    };
-
-    updatePromptUi(0);
-    speakPromptAttempt();
-
-    state.promptIntervalId = global.setInterval(async function () {
-      if (promptAccepted || state.flowToken !== token) return;
-      elapsed += 1;
-
-      if (elapsed >= totalWindowSec) {
-        promptAccepted = true;
-        clearCallTimers();
-        hideAllOverlays();
-        setDynamicIsland("idle", "Ready");
-        state.inCallFlow = false;
-        await recordInteraction(caller.id, "missed");
-        await logCallHistory({
-          callerId: caller.id,
-          callerName: caller.name,
-          callerPhone: caller.phone,
-          callType: "missed"
-        });
-        renderAll();
-        showToast("Call ended — caller did not press 1 within 30s.");
-        return;
-      }
-
-      updatePromptUi(elapsed);
-
-      if (elapsed === 10 || elapsed === 20) {
-        speakPromptAttempt();
-      }
-    }, 1000);
-  }
-
-  async function startCallerVoicemailRecording(caller, token) {
-    if (state.flowToken !== token) return;
-    hideAllOverlays();
-
-    var maxRecSec = Number(state.meta.settings.maxRecordSec) || 45;
-    var activeCallerSent = getCallerSentCount(caller.id);
-    var activeCallerFirst = caller.name ? caller.name.split(" ")[0] : "Caller";
-    els.vmCallerName.textContent = caller.name;
-    els.vmCallerNumber.textContent = caller.phone;
-    els.vmGreetingBubble.textContent = "Tone playing... Speak after the beep to leave your message.";
-    els.recordMailboxQuotaText.textContent = state.messages.length + " / " + Storage.MAX_TOTAL_MESSAGES + " Recorded";
-    els.recordCallerQuotaText.textContent = activeCallerFirst + ": " + activeCallerSent + " / " + Storage.MAX_MESSAGES_PER_USER;
-    els.vmStatusText.textContent = "Beep Tone...";
-    els.vmRecDot.classList.remove("live");
-    els.vmRecordTimer.textContent = "00:00 / " + formatDuration(maxRecSec);
-    els.vmSourceTag.textContent = "Waiting for beep before recording...";
-    els.vmTranscriptLive.textContent = "";
-    els.vmStopBtnLabel.textContent = "Cancel";
-    els.voicemailRecordOverlay.classList.remove("hidden");
-    setDynamicIsland("recording", "Tone...");
-
-    var abortedBeforeRecord = false;
-    els.stopRecordingBtn.onclick = async function () {
-      abortedBeforeRecord = true;
-      clearCallTimers();
-      hideAllOverlays();
-      setDynamicIsland("idle", "Ready");
-      state.inCallFlow = false;
-      await recordInteraction(caller.id, "missed");
-      await logCallHistory({
-        callerId: caller.id,
-        callerName: caller.name,
-        callerPhone: caller.phone,
-        callType: "missed"
-      });
-      renderAll();
-      showToast("Caller hung up before leaving a message.");
-    };
-
-    await AudioEngine.playBeepTone();
-    if (abortedBeforeRecord || state.flowToken !== token) return;
-
-    try {
-      els.vmGreetingBubble.textContent = "Recording caller voice message only. Tap Hang Up & Save when finished.";
-      els.vmStatusText.textContent = "Recording Voice Message";
-      els.vmRecDot.classList.add("live");
-      els.vmStopBtnLabel.textContent = "Hang Up & Save";
-      setDynamicIsland("recording", "Recording");
-
-      var recorderHandle = await AudioEngine.startVoiceRecording({
-        audioSource: state.meta.settings.audioSource,
-        canvas: els.liveWaveformCanvas,
-        onTranscript: function (text) {
-          els.vmTranscriptLive.textContent = text ? "“" + text + "”" : "";
-        }
-      });
-
-      state.activeRecorder = recorderHandle;
-      els.vmSourceTag.textContent =
-        recorderHandle.sourceType === "microphone"
-          ? "Audio source: Live Microphone (Speak now)"
-          : "Audio source: Simulated Caller Voice (Mic unavailable/off)";
-
-      var elapsed = 0;
-      var finishing = false;
-
-      async function finishAndSaveRecording() {
-        if (finishing || state.flowToken !== token) return;
-        finishing = true;
-        clearCallTimers();
-
-        var result = await recorderHandle.stop();
-        state.activeRecorder = null;
-        hideAllOverlays();
-        setDynamicIsland("idle", "Ready");
-        state.inCallFlow = false;
-
-        if (!result) return;
-
-        var finalQuota = Storage.checkQuota(state.messages, state.meta.senderCounts, caller.id);
-        if (!finalQuota.allowed) {
-          showToast(finalQuota.title);
-          return;
-        }
-
-        var normId = Storage.normalizeCallerId(caller.id);
-        var msgRecord = {
-          id: "vm_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6),
-          callerId: normId,
-          callerName: caller.name,
-          callerPhone: caller.phone,
-          createdAt: Date.now(),
-          durationSec: result.durationSec,
-          peaks: result.peaks,
-          transcript: result.transcript || "",
-          sourceType: result.sourceType,
-          read: false,
-          starred: false,
-          blob: result.blob
-        };
-
-        await Storage.saveMessage(msgRecord);
-        state.messages.unshift(msgRecord);
-        state.meta.senderCounts[normId] = (state.meta.senderCounts[normId] || 0) + 1;
-        await recordInteraction(normId, "voicemail");
+    if (!caller.isEmergency) {
+      try {
+        await recordInteraction(normId, "answered");
         await logCallHistory({
           callerId: normId,
-          callerName: caller.name,
-          callerPhone: caller.phone,
-          callType: "voicemail",
-          durationSec: result.durationSec,
-          voicemailId: msgRecord.id
+          callerName: caller.name || phone,
+          callerPhone: phone,
+          callType: "outgoing"
         });
-
-        state.expandedMessageId = msgRecord.id;
-        switchTab("voicemail");
         renderAll();
-        triggerNewVoicemailNotification(msgRecord);
-
-        showToast(
-          "Saved voicemail from " +
-            caller.name +
-            " (" +
-            state.meta.senderCounts[normId] +
-            "/" +
-            Storage.MAX_MESSAGES_PER_USER +
-            " user • " +
-            state.messages.length +
-            "/" +
-            Storage.MAX_TOTAL_MESSAGES +
-            " total)"
-        );
-      }
-
-      state.recordIntervalId = global.setInterval(function () {
-        if (state.flowToken !== token) return;
-        elapsed += 1;
-        els.vmRecordTimer.textContent = formatDuration(elapsed) + " / " + formatDuration(maxRecSec);
-        if (elapsed >= maxRecSec) {
-          finishAndSaveRecording();
-        }
-      }, 1000);
-
-      els.stopRecordingBtn.onclick = finishAndSaveRecording;
-    } catch (err) {
-      clearCallTimers();
-      hideAllOverlays();
-      setDynamicIsland("idle", "Ready");
-      state.inCallFlow = false;
-      await recordInteraction(caller.id, "missed");
-      await logCallHistory({
-        callerId: caller.id,
-        callerName: caller.name,
-        callerPhone: caller.phone,
-        callType: "missed"
-      });
-      renderAll();
-      showToast("Microphone blocked: switch Audio Source to Auto or Simulated in Settings.");
+      } catch (_e) {}
     }
+
+    global.location.href = "tel:" + telNum;
   }
 
   function bindEvents() {
@@ -2638,8 +2498,15 @@
     audioPlayer.addEventListener("error", function () {
       state.playingMessageId = null;
       renderAll();
-      showToast("Could not play this audio clip on this browser.");
+      showToast(t("toastPlayError"));
     });
+
+    if (els.langToggleBtn) {
+      els.langToggleBtn.addEventListener("click", function () {
+        var nextLang = state.lang === "hi" ? "en" : "hi";
+        applyLanguage(nextLang);
+      });
+    }
 
     els.themeToggleBtn.addEventListener("click", async function () {
       var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -2654,16 +2521,16 @@
 
     els.enableNotifBtn.addEventListener("click", function () {
       if (!("Notification" in global)) {
-        showToast("Browser notifications not supported; in-app alerts are active.");
+        showToast(t("toastNotifUnsupported"));
         return;
       }
       if (global.Notification.permission === "granted") {
-        showToast("OS notifications are already enabled.");
+        showToast(t("toastNotifAlready"));
         return;
       }
       global.Notification.requestPermission().then(function (perm) {
         updateNotificationStatusUi();
-        showToast(perm === "granted" ? "OS alerts enabled!" : "Permission " + perm + "; in-app banner active.");
+        showToast(perm === "granted" ? t("toastNotifGranted") : t("toastNotifPerm", { perm: perm }));
       }).catch(function () {});
     });
 
@@ -2818,10 +2685,6 @@
       }
     }
 
-    els.addContactToggleBtn.addEventListener("click", function () {
-      openContactFormModal(null);
-    });
-
     els.emptyAddContactBtn.addEventListener("click", function () {
       openContactFormModal(null);
     });
@@ -2858,7 +2721,7 @@
           return c.id === newId && c.id !== oldId;
         });
         if (conflict) {
-          showToast("Another contact already uses that phone number.");
+          showToast(t("toastDuplicatePhone"));
           return;
         }
         var existingContact = state.meta.contacts.find(function (c) {
@@ -2935,7 +2798,6 @@
               ? Object.assign({}, u, { id: newId, name: name, phone: phone })
               : u;
           });
-          if (state.selectedCallerId === oldId) state.selectedCallerId = newId;
           if (state.activeContactId === oldId) state.activeContactId = newId;
         }
 
@@ -2952,15 +2814,15 @@
         renderAll();
         showToast(
           nativeSaveWarn
-            ? "Updated locally (device contacts permission needed to sync)."
-            : "Updated contact: " + name
+            ? t("toastUpdatedLocal")
+            : t("toastUpdated", { name: name })
         );
       } else {
         var exists = state.meta.contacts.some(function (c) {
           return c.id === newId;
         });
         if (exists) {
-          showToast("A contact with that phone number already exists.");
+          showToast(t("toastContactExists"));
           return;
         }
         var createdNativeId = "";
@@ -3003,14 +2865,13 @@
           notes: notes
         });
         state.meta.contacts.unshift(created);
-        state.selectedCallerId = created.id;
         await Storage.saveMeta(state.meta);
         closeContactFormModal();
         renderAll();
         showToast(
           createdNativeWarn
-            ? "Saved locally (device contacts permission needed to sync)."
-            : "Saved contact: " + name
+            ? t("toastSavedLocal")
+            : t("toastSaved", { name: name })
         );
       }
     });
@@ -3038,10 +2899,6 @@
       state.meta.contacts = (state.meta.contacts || []).filter(function (c) {
         return c.id !== delId;
       });
-      if (state.selectedCallerId === delId) {
-        state.meta.contacts = sortContactsList(state.meta.contacts);
-        state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
-      }
       if (state.activeContactId === delId) {
         closeContactDetail();
       }
@@ -3050,8 +2907,8 @@
       renderAll();
       showToast(
         nativeDeleteWarn
-          ? "Removed locally (could not delete from device contacts)."
-          : "Deleted contact" + (removed ? ": " + removed.name : "")
+          ? t("toastDeletedLocal")
+          : (removed ? t("toastDeletedName", { name: removed.name }) : t("toastDeleted"))
       );
     });
 
@@ -3077,7 +2934,7 @@
       closeConfirmClearHistoryModal();
       await Storage.saveMeta(state.meta);
       renderRecents();
-      showToast("Call history cleared.");
+      showToast(t("toastHistoryCleared"));
     });
     els.closeExportModalBtn.addEventListener("click", closeExportModal);
     els.exportModalOverlay.addEventListener("click", function (e) {
@@ -3110,7 +2967,7 @@
       state.meta.blockedLogs = [];
       await Storage.saveMeta(state.meta);
       renderAll();
-      showToast("Cleared blocked & spam call log.");
+      showToast(t("toastLogsCleared"));
     });
 
     // Voicemail Tab Actions
@@ -3125,13 +2982,8 @@
       }
       if (changed) {
         renderAll();
-        showToast("All voicemails marked as heard.");
+        showToast(t("toastAllHeard"));
       }
-    });
-
-    els.quickTriggerCallBtn.addEventListener("click", function () {
-      requestNotificationPermissionOnGesture();
-      startIncomingCall(getSelectedCaller(), { skipRing: false });
     });
 
     // Settings bindings
@@ -3140,106 +2992,7 @@
       await Storage.saveMeta(state.meta);
     });
 
-    els.ringTimeoutSelect.addEventListener("change", async function () {
-      state.meta.settings.ringTimeoutSec = Number(els.ringTimeoutSelect.value);
-      await Storage.saveMeta(state.meta);
-    });
-
-    els.maxRecordSelect.addEventListener("change", async function () {
-      state.meta.settings.maxRecordSec = Number(els.maxRecordSelect.value);
-      await Storage.saveMeta(state.meta);
-    });
-
-    els.audioSourceSelect.addEventListener("change", async function () {
-      state.meta.settings.audioSource = els.audioSourceSelect.value;
-      await Storage.saveMeta(state.meta);
-    });
-
-    els.speakGreetingToggle.addEventListener("change", async function () {
-      state.meta.settings.speakGreeting = els.speakGreetingToggle.checked;
-      await Storage.saveMeta(state.meta);
-    });
-
-    els.greetingInput.addEventListener("input", async function () {
-      state.meta.settings.greetingText = els.greetingInput.value.trim() ||
-        "The person you are calling is unavailable. If you would like to leave a message, press 1.";
-      await Storage.saveMeta(state.meta);
-    });
-
-    // Simulator bindings
-    els.simCallerSelect.addEventListener("change", function () {
-      state.selectedCallerId = els.simCallerSelect.value;
-      renderQuotas();
-    });
-
-    els.simTriggerCallBtn.addEventListener("click", function () {
-      requestNotificationPermissionOnGesture();
-      startIncomingCall(getSelectedCaller(), { skipRing: false });
-    });
-
-    els.simInstantMissedBtn.addEventListener("click", function () {
-      requestNotificationPermissionOnGesture();
-      startIncomingCall(getSelectedCaller(), { skipRing: true });
-    });
-
-    els.simOutgoingCallBtn.addEventListener("click", function () {
-      requestNotificationPermissionOnGesture();
-      startOutgoingCall(getSelectedCaller());
-    });
-
-    els.simLogAnsweredBtn.addEventListener("click", async function () {
-      var caller = getSelectedCaller();
-      var updated = await recordInteraction(caller.id, "answered");
-      renderAll();
-      showToast(caller.name + " → " + Storage.formatActiveStatus(updated));
-    });
-
-    els.simTestSpamBtn.addEventListener("click", function () {
-      requestNotificationPermissionOnGesture();
-      startIncomingCall(
-        { id: "18005559999", name: "Spam Likely (Warranty)", phone: "+1 (800) 555-9999" },
-        { skipRing: false }
-      );
-    });
-
-    els.simCallCustomBtn.addEventListener("click", function () {
-      var rawPhone = els.simCustomPhoneInput.value.trim();
-      if (!rawPhone) {
-        showToast("Enter a phone number to simulate.");
-        return;
-      }
-      requestNotificationPermissionOnGesture();
-      var existing = findContactByNumber(rawPhone);
-      if (existing) {
-        startIncomingCall(existing, { skipRing: false });
-      } else {
-        startIncomingCall(
-          { id: Storage.normalizeCallerId(rawPhone), name: rawPhone, phone: rawPhone },
-          { skipRing: false }
-        );
-      }
-    });
-
-    els.simResetCallerBtn.addEventListener("click", async function () {
-      var caller = getSelectedCaller();
-      var normId = Storage.normalizeCallerId(caller.id);
-      state.meta.senderCounts[normId] = 0;
-      await Storage.saveMeta(state.meta);
-      renderAll();
-      showToast("Reset quota for " + caller.name + " (0/2 sent)");
-    });
-
     async function handleResetAll() {
-      if (state.inCallFlow) {
-        clearCallTimers();
-        if (state.activeRecorder) {
-          await state.activeRecorder.stop();
-          state.activeRecorder = null;
-        }
-        hideAllOverlays();
-        setDynamicIsland("idle", "Ready");
-        state.inCallFlow = false;
-      }
       audioPlayer.pause();
       audioPlayer.removeAttribute("src");
       Object.keys(state.objectUrls).forEach(revokeMessageUrl);
@@ -3256,13 +3009,11 @@
       state.messages = fresh.messages;
       state.meta = fresh.meta;
       state.meta.contacts = sortContactsList(state.meta.contacts);
-      state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
       renderSettings();
       renderAll();
-      showToast("All voicemails, logs, and quotas reset (0/10)");
+      showToast(t("toastAllReset"));
     }
 
-    els.simResetAllBtn.addEventListener("click", handleResetAll);
     els.resetAllDataBtn.addEventListener("click", handleResetAll);
   }
 
@@ -3276,15 +3027,12 @@
       state.meta.contacts = merged.contacts;
       state.meta.blockedList = merged.blockedList;
       state.meta.unwantedList = merged.unwantedList;
-      if (!state.selectedCallerId || !findContactByNumber(state.selectedCallerId)) {
-        state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
-      }
       await Storage.saveMeta(state.meta);
       renderAll();
     } catch (err) {
       var code = err && err.code ? String(err.code) : "";
       if (code === "OS-PLUG-CONT-0020") {
-        showToast("Contacts permission denied — showing local contacts.");
+        showToast(t("toastContactsDenied"));
       }
     }
   }
@@ -3298,11 +3046,9 @@
     state.messages = loaded.messages;
     state.meta = loaded.meta;
     state.meta.contacts = sortContactsList(state.meta.contacts);
-    state.selectedCallerId = state.meta.contacts[0] ? state.meta.contacts[0].id : "";
 
-    applyTheme(Storage.getSavedTheme());
+    applyLanguage(Storage.getSavedLanguage());
     renderSettings();
-    renderAll();
     bindEvents();
 
     // On native Android/iOS, sync real device contacts (graceful localStorage fallback on web)

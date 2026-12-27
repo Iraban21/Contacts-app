@@ -1,7 +1,7 @@
 {
   "name": "Contacts",
   "short_name": "Contacts",
-  "description": "Interactive voicemail app with 3-attempt Press 1 prompt gate, caller-only voice recording, 2 messages per caller, and 10 total capacity.",
+  "description": "Contacts, Emergency helplines, Favourites, Blocked & Unwanted shield, Recents call history, and Voice Notes playback.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

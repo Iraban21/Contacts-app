@@ -10,6 +10,7 @@
   var META_KEY = "app_state_v1";
 
   var THEME_STORAGE_KEY = "voicemail_theme_v1";
+  var LANG_STORAGE_KEY = "contacts_guide_lang_v1";
   var STARRED_STORAGE_KEY = "voicemail_starred_ids_v1";
   var CONTACTS_STORAGE_KEY = "voicemail_contacts_v2";
   var INTERACTIONS_STORAGE_KEY = "voicemail_interactions_v1";
@@ -251,18 +252,9 @@
     "junk"
   ];
 
-  var LEGACY_DEFAULT_GREETING =
-    "The person you are trying to reach is not available. Please leave a message after the tone.";
-
   var DEFAULT_SETTINGS = {
-    ringTimeoutSec: 8,
-    maxRecordSec: 45,
-    audioSource: "auto",
-    speakGreeting: true,
     autoBlockSpam: true,
-    theme: "light",
-    greetingText:
-      "The person you are calling is unavailable. If you would like to leave a message, press 1."
+    theme: "light"
   };
 
   function lsGetJson(key, fallback) {
@@ -296,6 +288,24 @@
     try {
       if (global.localStorage) {
         global.localStorage.setItem(THEME_STORAGE_KEY, val);
+      }
+    } catch (_e) {}
+    return val;
+  }
+
+  function getSavedLanguage() {
+    try {
+      var saved = global.localStorage && global.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "hi" || saved === "en") return saved;
+    } catch (_e) {}
+    return "en";
+  }
+
+  function saveLanguage(lang) {
+    var val = lang === "hi" ? "hi" : "en";
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(LANG_STORAGE_KEY, val);
       }
     } catch (_e) {}
     return val;
@@ -948,9 +958,6 @@
         meta.recents = Array.isArray(meta.recents) ? meta.recents : [];
         meta.settings = Object.assign({}, defaults.settings, meta.settings || {});
         meta.settings.theme = currentTheme;
-        if (meta.settings.greetingText === LEGACY_DEFAULT_GREETING) {
-          meta.settings.greetingText = defaults.greetingText;
-        }
       }
 
       syncMetaMirrors(meta);
@@ -1063,6 +1070,8 @@
     detectSpamCaller: detectSpamCaller,
     getSavedTheme: getSavedTheme,
     saveTheme: saveTheme,
+    getSavedLanguage: getSavedLanguage,
+    saveLanguage: saveLanguage,
     syncStarredIds: syncStarredIds,
     checkQuota: checkQuota,
     initStorage: initStorage,

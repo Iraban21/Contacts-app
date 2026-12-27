@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf8ff" id="guideMetaTheme" />
+  <title>Contacts — User Guide / उपयोग गाइड</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg-page: #faf8ff;
+      --bg-surface: #ffffff;
+      --bg-card: #f5f3ff;
+      --bg-chip: #ede9fe;
+      --bg-phone: #ffffff;
+      --bg-phone-card: #f5f3ff;
+      --bg-phone-input: #ffffff;
+      --bg-phone-nav: #ffffff;
+      --border: rgba(109, 40, 217, 0.16);
+      --border-strong: rgba(124, 58, 237, 0.38);
+      --text: #1e1b2e;
+      --text-sec: #3b3355;
+      --text-muted: #6b6285;
+      --accent: #7c3aed;
+      --accent-dark: #6d28d9;
+      --accent-soft: #ede9fe;
+      --accent-text: #5b21b6;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.14);
+      --red-border: #ef4444;
+      --gold: #d97706;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-border: rgba(245, 158, 11, 0.72);
+      --green: #15803d;
+      --shadow: 0 10px 28px rgba(76, 29, 149, 0.08);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f0a1a;
+      --bg-surface: #1a1229;
+      --bg-card: #241a38;
+      --bg-chip: rgba(139, 92, 246, 0.22);
+      --bg-phone: #0f0a1a;
+      --bg-phone-card: #1a1229;
+      --bg-phone-input: #140e21;
+      --bg-phone-nav: #1a1229;
+      --border: #3b2d54;
+      --border-strong: rgba(167, 139, 250, 0.52);
+      --text: #f5f3ff;
+      --text-sec: #ddd6fe;
+      --text-muted: #c4b5fd;
+      --accent: #8b5cf6;
+      --accent-dark: #a78bfa;
+      --accent-soft: rgba(139, 92, 246, 0.24);
+      --accent-text: #ddd6fe;
+      --red: #ff5a52;
+      --red-soft: rgba(255, 90, 82, 0.18);
+      --red-border: #ff5a52;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.18);
+      --gold-border: rgba(251, 191, 36, 0.72);
+      --green: #70ec92;
+      --shadow: 0 12px 32px rgba(5, 2, 12, 0.48);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.12), transparent 36%),
+        radial-gradient(circle at 90% 8%, rgba(167, 139, 250, 0.1), transparent 32%),
+        var(--bg-page);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px;
+      box-shadow: 0 4px 18px rgba(76, 29, 149, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #themeIcon,
+    #themeLabel {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    @media (max-width: 640px) {
+      .top-actions {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .header-actions {
+        gap: 6px;
+      }
+
+      .nav-pill-btn {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 8px;
+        font-size: 10.5px;
+      }
+    }
+
+    .nav-pill-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .lang-chip-btn {
+      gap: 4px;
+    }
+
+    .lang-opt {
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .lang-opt.active {
+      color: var(--accent-text);
+      font-weight: 800;
+    }
+
+    .lang-sep {
+      opacity: 0.45;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .guide-search {
+      flex: 1;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .guide-search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+    }
+
+    .guide-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .chips-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-strip::-webkit-scrollbar { display: none; }
+
+    .jump-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .jump-chip:hover,
+    .jump-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    .guide-main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .intro-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .intro-banner h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .intro-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 168px;
+    }
+
+    .guide-card.hidden { display: none; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .card-title-row h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      margin: 4px 0 0 34px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 248px;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .card-body {
+        grid-template-columns: 1fr;
+      }
+      .mockup-wrap {
+        max-width: 270px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .guide-card {
+        scroll-margin-top: 204px;
+      }
+    }
+
+    .steps-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+
+    .step-item:hover {
+      border-color: var(--accent);
+    }
+
+    .step-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 13px;
+      color: var(--text-sec);
+      line-height: 1.42;
+    }
+
+    .step-tip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-card);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mockup-wrap {
+      width: 100%;
+    }
+
+    .phone-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(15, 10, 26, 0.18);
+    }
+
+    .callout-target {
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .callout-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      opacity: 0;
+      stroke-dasharray: 4 3;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+
+    .callout-target.active .callout-ring {
+      opacity: 1;
+      stroke-width: 2.8;
+    }
+
+    .callout-badge {
+      fill: var(--accent);
+      transition: transform 0.14s ease;
+    }
+
+    .callout-target.active .callout-badge {
+      fill: var(--red);
+    }
+
+    .empty-results {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: var(--text-muted);
+    }
+
+    .empty-results.hidden { display: none; }
+
+    .guide-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand-group">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#6d28d9" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#logoGrad)" />
+            <circle cx="32" cy="24" r="9.5" fill="#ffffff" />
+            <path d="M16 47c0-8.5 7.2-13.5 16-13.5S48 38.5 48 47v2H16v-2z" fill="#ffffff" opacity="0.95" />
+          </svg>
+          <div class="brand-text">
+            <h1 data-i18n="headerTitle">Contacts User Guide</h1>
+            <p data-i18n="headerSub">Interactive offline manual • Tap any step to highlight</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <a class="nav-pill-btn" href="./index.html" id="backBtn" data-i18n="backBtn">← Back to Contacts</a>
+          <div class="header-actions">
+            <button type="button" class="nav-pill-btn lang-chip-btn" id="langToggleBtn" aria-label="Switch language English or Hindi" title="Switch language (EN / हिं)">
+              <span class="lang-opt active" id="langOptEn">EN</span>
+              <span class="lang-sep" aria-hidden="true">|</span>
+              <span class="lang-opt" id="langOptHi">हिं</span>
+            </button>
+            <button type="button" class="nav-pill-btn" id="themeToggleBtn" aria-label="Toggle theme">
+              <span id="themeIcon" aria-hidden="true">☀️</span>
+              <span id="themeLabel">Light</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <input type="search" id="guideSearch" class="guide-search" placeholder="Search guide (e.g. Emergency, Block, Voice Notes, Theme)..." aria-label="Search user guide" />
+      </div>
+
+      <nav class="chips-strip" id="chipsStrip" aria-label="Quick jump sections"></nav>
+    </div>
+  </header>
+
+  <main class="guide-main">
+    <section class="intro-banner">
+      <h2 data-i18n="introTitle">Quick Start</h2>
+      <p data-i18n="introBody">Every card below shows the exact screen from your Contacts app. Tap a numbered step or its badge on the phone preview to highlight it.</p>
+    </section>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="empty-results hidden" id="emptyResults">
+      <h3 data-i18n="emptyTitle">No matching guide cards</h3>
+      <p data-i18n="emptyBody">Try searching for Save, Edit, Favourite, Emergency, Block, Voice Note, Delete, or Theme.</p>
+    </div>
+
+    <footer class="guide-footer" data-i18n="footerText">Contacts App • Offline bilingual guide (English &amp; हिन्दी) • Synced with app theme</footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var THEME_KEY = "voicemail_theme_v1";
+      var LANG_KEY = "contacts_guide_lang_v1";
+
+      var UI_TEXT = {
+        en: {
+          headerTitle: "Contacts User Guide",
+          headerSub: "Interactive offline manual • Tap any step to highlight",
+          backBtn: "← Back to Contacts",
+          searchPlaceholder: "Search guide (e.g. Emergency, Block, Voice Notes, Theme)...",
+          introTitle: "Quick Start",
+          introBody: "Every card below shows the exact screen from your Contacts app. Tap a numbered step or its badge on the phone preview to highlight it.",
+          emptyTitle: "No matching guide cards",
+          emptyBody: "Try searching for Save, Edit, Favourite, Emergency, Block, Voice Note, Delete, or Theme.",
+          footerText: "Contacts App • Offline bilingual guide (English & हिन्दी) • Synced with app theme",
+          themeLight: "Light",
+          themeDark: "Dark"
+        },
+        hi: {
+          headerTitle: "कॉन्टैक्ट्स उपयोग गाइड",
+          headerSub: "इंटरएक्टिव ऑफलाइन गाइड • किसी भी स्टेप पर टैप करें",
+          backBtn: "← कॉन्टैक्ट्स पर वापस",
+          searchPlaceholder: "गाइड में खोजें (जैसे इमरजेंसी, ब्लॉक, वॉइस नोट, थीम)...",
+          introTitle: "त्वरित शुरुआत",
+          introBody: "नीचे हर कार्ड आपके कॉन्टैक्ट्स ऐप की असली स्क्रीन दिखाता है। किसी भी स्टेप या फ़ोन प्रीव्यू के नंबर बैज पर टैप करके उसे हाइलाइट करें।",
+          emptyTitle: "कोई मेल खाने वाला गाइड कार्ड नहीं मिला",
+          emptyBody: "सेव, एडिट, पसंदीदा, इमरजेंसी, ब्लॉक, वॉइस नोट, डिलीट या थीम खोजकर देखें।",
+          footerText: "कॉन्टैक्ट्स ऐप • ऑफलाइन द्विभाषी गाइड (English & हिन्दी) • ऐप थीम के साथ सिंक",
+          themeLight: "लाइट",
+          themeDark: "डार्क"
+        }
+      };
+
+      var CARDS = [
+        {
+          id: "save-contact",
+          num: 1,
+          chip: { en: "Save Contact", hi: "कॉन्टैक्ट सेव" },
+          title: { en: "How to Save a Contact", hi: "नया कॉन्टैक्ट कैसे सेव करें" },
+          sub: { en: "Create contacts synced directly with your phone", hi: "सीधे अपने फ़ोन से सिंक होने वाले कॉन्टैक्ट जोड़ें" },
+          keywords: "save add new contact phone email label notes create सेव नया कॉन्टैक्ट जोड़ें",
+          tip: {
+            en: "Saved contacts are automatically sorted A–Z (with numbers/symbols under #) and also saved to your Android phone address book when granted permission.",
+            hi: "सेव किए गए कॉन्टैक्ट अपने-आप A–Z क्रम में (नंबर/चिह्न # के नीचे) लग जाते हैं और अनुमति मिलने पर Android फ़ोनबुक में भी सेव हो जाते हैं।"
+          },
+          steps: [
+            { en: "On the Contacts tab, tap + New Contact at the top right.", hi: "Contacts टैब में ऊपर दाईं ओर + New Contact पर टैप करें।" },
+            { en: "Enter Full Name * and Phone Number * (Email, Label, and Notes are optional).", hi: "पूरा नाम * और फ़ोन नंबर * भरें (ईमेल, लेबल और नोट्स वैकल्पिक हैं)।" },
+            { en: "Tap Save Contact to add the contact to your A–Z list.", hi: "अपनी A–Z सूची में जोड़ने के लिए Save Contact पर टैप करें।" }
+          ],
+          svg: {
+            en: { h: "New Contact", b1: "+ New Contact", f1: "Full Name *", f2: "Phone Number *", f3: "Label: Personal ▾", f4: "Save Contact", t1: "Contacts", t2: "Recents", t3: "Voicemails" },
+            hi: { h: "नया कॉन्टैक्ट", b1: "+ नया कॉन्टैक्ट", f1: "पूरा नाम *", f2: "फ़ोन नंबर *", f3: "लेबल: Personal ▾", f4: "कॉन्टैक्ट सेव करें", t1: "कॉन्टैक्ट्स", t2: "रीसेंट्स", t3: "वॉइसमेल" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 148, 22, 86, 22, 228, 33,
+                '<rect x="148" y="22" width="86" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>' +
+                '<text x="191" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--accent-text)">' + esc(l.b1) + '</text>'
+              ) +
+              callout(2, 20, 62, 204, 108, 214, 72,
+                '<rect x="20" y="62" width="204" height="30" rx="8" fill="var(--bg-phone-input)" stroke="var(--border)" stroke-width="1"/>' +
+                '<text x="30" y="81" font-size="9.5" fill="var(--text-muted)">' + esc(l.f1) + '</text>' +
+                '<rect x="20" y="99" width="204" height="30" rx="8" fill="var(--bg-phone-input)" stroke="var(--border)" stroke-width="1"/>' +
+                '<text x="30" y="118" font-size="9.5" fill="var(--text-muted)">' + esc(l.f2) + '</text>' +
+                '<rect x="20" y="136" width="204" height="28" rx="8" fill="var(--bg-phone-input)" stroke="var(--border)" stroke-width="1"/>' +
+                '<text x="30" y="154" font-size="9.5" fill="var(--text-sec)">' + esc(l.f3) + '</text>'
+              ) +
+              callout(3, 20, 184, 204, 34, 214, 201,
+                '<rect x="20" y="184" width="204" height="34" rx="17" fill="var(--accent)"/>' +
+                '<text x="122" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">' + esc(l.f4) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 0)
+            );
+          }
+        },
+        {
+          id: "edit-contact",
+          num: 2,
+          chip: { en: "Edit Contact", hi: "कॉन्टैक्ट एडिट" },
+          title: { en: "How to Edit a Contact", hi: "कॉन्टैक्ट कैसे एडिट करें" },
+          sub: { en: "Update details or delete from the Contact Profile sheet", hi: "कॉन्टैक्ट प्रोफ़ाइल से विवरण बदलें या हटाएँ" },
+          keywords: "edit update modify delete contact profile changes एडिट बदलें अपडेट हटाएँ",
+          tip: {
+            en: "Changing a contact's name re-sorts the A–Z list automatically and keeps all existing favourites, notes, and voice notes intact.",
+            hi: "नाम बदलने पर A–Z सूची अपने-आप अपडेट हो जाती है और सभी पसंदीदा, नोट्स और वॉइस नोट्स सुरक्षित रहते हैं।"
+          },
+          steps: [
+            { en: "Tap any saved contact card in the Contacts list to open their profile.", hi: "प्रोफ़ाइल खोलने के लिए Contacts सूची में किसी भी कॉन्टैक्ट कार्ड पर टैप करें।" },
+            { en: "Tap the ✏️ Edit pill button inside the Contact Profile sheet.", hi: "कॉन्टैक्ट प्रोफ़ाइल में ✏️ Edit बटन पर टैप करें।" },
+            { en: "Modify the fields and tap Save Changes (or use 🗑️ Delete to remove).", hi: "विवरण बदलकर Save Changes पर टैप करें (या हटाने के लिए 🗑️ Delete चुनें)।" }
+          ],
+          svg: {
+            en: { h: "Contacts", cName: "Aarav Sharma", cNum: "+91 98765 43210", edit: "✏️ Edit", del: "🗑️ Delete", save: "Save Changes", t1: "Contacts", t2: "Recents", t3: "Voicemails" },
+            hi: { h: "कॉन्टैक्ट्स", cName: "आरव शर्मा", cNum: "+91 98765 43210", edit: "✏️ एडिट", del: "🗑️ हटाएँ", save: "बदलाव सेव करें", t1: "कॉन्टैक्ट्स", t2: "रीसेंट्स", t3: "वॉइसमेल" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 18, 56, 208, 54, 214, 70,
+                '<rect x="18" y="56" width="208" height="54" rx="12" fill="var(--bg-phone-card)" stroke="var(--border)" stroke-width="1"/>' +
+                '<circle cx="44" cy="83" r="15" fill="var(--accent)"/>' +
+                '<text x="44" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">AS</text>' +
+                '<text x="68" y="79" font-size="11" font-weight="700" fill="var(--text)">' + esc(l.cName) + '</text>' +
+                '<text x="68" y="95" font-size="9" fill="var(--text-muted)">' + esc(l.cNum) + '</text>'
+              ) +
+              callout(2, 22, 126, 96, 30, 110, 134,
+                '<rect x="22" y="126" width="96" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>' +
+                '<text x="70" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-text)">' + esc(l.edit) + '</text>'
+              ) +
+              '<rect x="126" y="126" width="96" height="30" rx="15" fill="var(--red-soft)" stroke="var(--red-border)" stroke-width="1"/>' +
+              '<text x="174" y="145" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--red)">' + esc(l.del) + '</text>' +
+              callout(3, 20, 178, 204, 34, 214, 195,
+                '<rect x="20" y="178" width="204" height="34" rx="17" fill="var(--accent)"/>' +
+                '<text x="122" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">' + esc(l.save) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 0)
+            );
+          }
+        },
+        {
+          id: "favourites",
+          num: 3,
+          chip: { en: "Favourites", hi: "पसंदीदा" },
+          title: { en: "How to Add to Favourites", hi: "पसंदीदा (Favourites) में कैसे जोड़ें" },
+          sub: { en: "One-tap star pill inside the Contact Profile card", hi: "कॉन्टैक्ट प्रोफ़ाइल से एक टैप में स्टार लगाएँ" },
+          keywords: "favourite favorite star pill gold add पसंदीदा स्टार",
+          tip: {
+            en: "Tapping the pill toggles Favourites immediately and saves to storage—no need to open the Edit modal.",
+            hi: "बटन पर टैप करते ही पसंदीदा स्थिति तुरंत सेव हो जाती है—एडिट खोलने की ज़रूरत नहीं।"
+          },
+          steps: [
+            { en: "Tap a saved contact to open their Contact Profile card.", hi: "कॉन्टैक्ट प्रोफ़ाइल खोलने के लिए किसी सेव कॉन्टैक्ट पर टैप करें।" },
+            { en: "Tap ☆ Add to Favourites inside the action pill row.", hi: "एक्शन बटन की कतार में ☆ Add to Favourites पर टैप करें।" },
+            { en: "The button turns gold (★ Favourited) and shows a ★ star beside the name in Contacts.", hi: "बटन सुनहरा (★ Favourited) हो जाता है और नाम के पास ★ स्टार दिखता है।" }
+          ],
+          svg: {
+            en: { h: "Contact Profile", cName: "Priya Mehta", pillOff: "☆ Add to Favourites", pillOn: "★ Favourited", listRow: "Priya Mehta ★", t1: "Contacts", t2: "Recents", t3: "Favorites" },
+            hi: { h: "कॉन्टैक्ट प्रोफ़ाइल", cName: "प्रिया मेहता", pillOff: "☆ पसंदीदा में जोड़ें", pillOn: "★ पसंदीदा", listRow: "प्रिया मेहता ★", t1: "कॉन्टैक्ट्स", t2: "रीसेंट्स", t3: "पसंदीदा" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 56, 56, 132, 54, 178, 66,
+                '<circle cx="122" cy="76" r="17" fill="var(--accent)"/>' +
+                '<text x="122" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">PM</text>' +
+                '<text x="122" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">' + esc(l.cName) + '</text>'
+              ) +
+              callout(2, 22, 120, 200, 32, 212, 136,
+                '<rect x="22" y="120" width="200" height="32" rx="16" fill="var(--bg-phone-card)" stroke="var(--border)" stroke-width="1.2"/>' +
+                '<text x="122" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">' + esc(l.pillOff) + '</text>'
+              ) +
+              callout(3, 22, 162, 200, 52, 212, 188,
+                '<rect x="22" y="162" width="200" height="28" rx="14" fill="var(--gold-soft)" stroke="var(--gold-border)" stroke-width="1.5"/>' +
+                '<text x="122" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--gold)">' + esc(l.pillOn) + '</text>' +
+                '<rect x="22" y="196" width="200" height="22" rx="7" fill="var(--bg-phone-card)" stroke="var(--border)"/>' +
+                '<text x="34" y="211" font-size="9.5" font-weight="700" fill="var(--text)">' + esc(l.listRow) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 0)
+            );
+          }
+        },
+        {
+          id: "emergency",
+          num: 4,
+          chip: { en: "Emergency (16)", hi: "इमरजेंसी (16)" },
+          title: { en: "How to Add an Emergency Contact", hi: "इमरजेंसी कॉन्टैक्ट कैसे जोड़ें" },
+          sub: { en: "Red Add to Emergency bar + collapsible 16-helpline section", hi: "लाल Add to Emergency बटन और 16 हेल्पलाइन वाला सेक्शन" },
+          keywords: "emergency 112 100 101 102 108 helpline india red bar इमरजेंसी आपातकाल हेल्पलाइन",
+          tip: {
+            en: "All 16 built-in India helplines (112, 100, 101, 102, 108, 1091, 181, 1098, 1930, 14567, 1915, 139, 1033, 1906, 1070, 1077) stay non-deletable inside Emergency. Personal ones show Edit + Call.",
+            hi: "सभी 16 भारतीय हेल्पलाइन (112, 100, 101, 102, 108, 1091, 181, 1098, 1930, 14567, 1915, 139, 1033, 1906, 1070, 1077) हमेशा सुरक्षित रहती हैं। आपके निजी कॉन्टैक्ट में Edit व Call दोनों बटन मिलते हैं।"
+          },
+          steps: [
+            { en: "Open + New Contact (or Edit an existing contact).", hi: "+ New Contact खोलें (या किसी मौजूदा कॉन्टैक्ट को Edit करें)।" },
+            { en: "Tap the red Add to Emergency bar so it turns solid red (✓ Added to Emergency), then save.", hi: "लाल Add to Emergency बार पर टैप करें ताकि वह ✓ Added to Emergency हो जाए, फिर सेव करें।" },
+            { en: "Expand the Emergency (16+) card at the top of Contacts to call any helpline or personal entry via tel:.", hi: "Contacts में सबसे ऊपर Emergency (16+) कार्ड खोलकर किसी भी नंबर पर सीधे कॉल करें।" }
+          ],
+          svg: {
+            en: { h: "Contacts", em: "🚨 Emergency", call: "Call", addBar: "Add to Emergency", addedBar: "✓ Added to Emergency", r1: "National Emergency • 112", t1: "Contacts", t2: "Recents", t3: "Voicemails" },
+            hi: { h: "कॉन्टैक्ट्स", em: "🚨 इमरजेंसी", call: "कॉल", addBar: "इमरजेंसी में जोड़ें", addedBar: "✓ इमरजेंसी में जोड़ा गया", r1: "राष्ट्रीय आपातकाल • 112", t1: "कॉन्टैक्ट्स", t2: "रीसेंट्स", t3: "वॉइसमेल" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 18, 56, 208, 30, 214, 71,
+                '<rect x="18" y="56" width="208" height="30" rx="10" fill="var(--red-soft)" stroke="var(--red-border)" stroke-width="1.2"/>' +
+                '<text x="30" y="75" font-size="10" font-weight="700" fill="var(--text)">' + esc(l.em) + '</text>' +
+                '<rect x="116" y="63" width="24" height="16" rx="8" fill="var(--red)"/>' +
+                '<text x="128" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">16+</text>' +
+                '<text x="210" y="75" text-anchor="middle" font-size="10" fill="var(--text-muted)">▾</text>'
+              ) +
+              callout(2, 18, 96, 208, 70, 214, 131,
+                '<rect x="18" y="96" width="208" height="30" rx="10" fill="var(--red-soft)" stroke="var(--red-border)" stroke-width="1.5"/>' +
+                '<text x="122" y="115" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--red)">' + esc(l.addBar) + '</text>' +
+                '<rect x="18" y="134" width="208" height="30" rx="10" fill="#dc2626"/>' +
+                '<text x="122" y="153" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">' + esc(l.addedBar) + '</text>'
+              ) +
+              callout(3, 18, 174, 208, 40, 214, 194,
+                '<rect x="18" y="174" width="208" height="40" rx="10" fill="var(--bg-phone-card)" stroke="var(--border)"/>' +
+                '<text x="28" y="198" font-size="9" font-weight="600" fill="var(--text)">' + esc(l.r1) + '</text>' +
+                '<rect x="176" y="182" width="42" height="24" rx="12" fill="var(--red-soft)"/>' +
+                '<text x="197" y="198" text-anchor="middle" font-size="9" font-weight="700" fill="var(--red)">' + esc(l.call) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 0)
+            );
+          }
+        },
+        {
+          id: "block-unwanted",
+          num: 5,
+          chip: { en: "Block / Unwanted", hi: "ब्लॉक / अनवांतेड" },
+          title: { en: "How to Block / Mark as Unwanted", hi: "ब्लॉक या अनवांतेड कैसे करें" },
+          sub: { en: "Separate Settings → Blocked vs Settings → Unwanted lists", hi: "Settings → Blocked और Settings → Unwanted अलग सूचियाँ" },
+          keywords: "block unwanted spam reject settings unblock ब्लॉक अनवांतेड स्पैम",
+          tip: {
+            en: "Blocked and Unwanted badges stay hidden in the main Contacts list—they appear only inside the Contact Profile and Settings.",
+            hi: "मुख्य Contacts सूची में Blocked या Unwanted बैज नहीं दिखते—वे केवल Contact Profile और Settings में दिखाई देते हैं।"
+          },
+          steps: [
+            { en: "Open a Contact Profile and tap 🚫 Block Contact (full block) or 🔕 Add to Unwanted (soft reject).", hi: "Contact Profile खोलकर 🚫 Block Contact (पूर्ण ब्लॉक) या 🔕 Add to Unwanted पर टैप करें।" },
+            { en: "Open Settings → Blocked Contacts to block any number, view logs, or tap Unblock.", hi: "किसी भी नंबर को ब्लॉक करने, लॉग देखने या Unblock के लिए Settings → Blocked Contacts खोलें।" },
+            { en: "Open Settings → Unwanted List to manage numbers silently treated as Missed Call.", hi: "Missed Call के रूप में रखे जाने वाले नंबरों के लिए Settings → Unwanted List खोलें।" }
+          ],
+          svg: {
+            en: { h: "Settings", bTitle: "Blocked Contacts", bSub: "Full block • 0 numbers", uTitle: "Unwanted List", uSub: "Soft reject • Missed Call", btn1: "🚫 Block Contact", btn2: "Unblock", t1: "Contacts", t2: "Recents", t3: "Settings" },
+            hi: { h: "सेटिंग्स", bTitle: "ब्लॉक कॉन्टैक्ट्स", bSub: "पूर्ण ब्लॉक • 0 नंबर", uTitle: "अनवांतेड सूची", uSub: "सॉफ्ट रिजेक्ट • मिस्ड कॉल", btn1: "🚫 ब्लॉक करें", btn2: "अनब्लॉक", t1: "कॉन्टैक्ट्स", t2: "रीसेंट्स", t3: "सेटिंग्स" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 20, 56, 204, 34, 214, 73,
+                '<rect x="20" y="56" width="204" height="34" rx="17" fill="var(--red-soft)" stroke="var(--red-border)"/>' +
+                '<text x="122" y="77" text-anchor="middle" font-size="10" font-weight="700" fill="var(--red)">' + esc(l.btn1) + '</text>'
+              ) +
+              callout(2, 18, 102, 208, 52, 214, 128,
+                '<rect x="18" y="102" width="208" height="52" rx="12" fill="var(--bg-phone-card)" stroke="var(--border)"/>' +
+                '<text x="30" y="124" font-size="10.5" font-weight="700" fill="var(--text)">' + esc(l.bTitle) + '</text>' +
+                '<text x="30" y="140" font-size="8.6" fill="var(--text-muted)">' + esc(l.bSub) + '</text>' +
+                '<rect x="160" y="116" width="56" height="24" rx="12" fill="var(--accent-soft)"/>' +
+                '<text x="188" y="131" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--accent-text)">' + esc(l.btn2) + '</text>'
+              ) +
+              callout(3, 18, 164, 208, 50, 214, 189,
+                '<rect x="18" y="164" width="208" height="50" rx="12" fill="var(--bg-phone-card)" stroke="var(--border)"/>' +
+                '<text x="30" y="186" font-size="10.5" font-weight="700" fill="var(--text)">' + esc(l.uTitle) + '</text>' +
+                '<text x="30" y="202" font-size="8.6" fill="var(--text-muted)">' + esc(l.uSub) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 2)
+            );
+          }
+        },
+        {
+          id: "listen-voicemail",
+          num: 6,
+          chip: { en: "Listen Voice Notes", hi: "वॉइस नोट सुनें" },
+          title: { en: "How to Listen to Voice Notes", hi: "वॉइस नोट्स कैसे सुनें" },
+          sub: { en: "Playback, speed controls, star pin & Move / Save export", hi: "प्लेबैक, स्पीड कंट्रोल, स्टार और मूव/सेव विकल्प" },
+          keywords: "listen play voicemail voice note audio waveform export move save सुनें वॉइस नोट प्ले",
+          tip: {
+            en: "Tap Move / Save on any expanded voice note to download to Files, share to Google Drive, or open in your default Recorder/Audio app.",
+            hi: "किसी भी वॉइस नोट में Move / Save पर टैप करके फ़ाइल डाउनलोड करें, Google Drive में भेजें या डिफ़ॉल्ट ऑडियो ऐप में खोलें।"
+          },
+          steps: [
+            { en: "Tap the Voicemails tab in the bottom navigation bar.", hi: "नीचे नेविगेशन बार में Voicemails टैब पर टैप करें।" },
+            { en: "Tap any voice note card to expand the waveform player.", hi: "वेवफ़ॉर्म प्लेयर खोलने के लिए किसी भी वॉइस नोट कार्ड पर टैप करें।" },
+            { en: "Tap ▶ Play to listen, adjust speed, or tap Move / Save to export.", hi: "सुनने के लिए ▶ Play दबाएँ, स्पीड बदलें या एक्सपोर्ट के लिए Move / Save पर टैप करें।" }
+          ],
+          svg: {
+            en: { h: "Voicemails", badge: "0 / 10 Recorded", sender: "Saved Voice Note", dur: "00:18", move: "Move / Save", t1: "Contacts", t2: "Voicemails", t3: "Favorites" },
+            hi: { h: "वॉइसमेल्स", badge: "0 / 10 रिकॉर्डेड", sender: "सेव वॉइस नोट", dur: "00:18", move: "मूव / सेव", t1: "कॉन्टैक्ट्स", t2: "वॉइसमेल", t3: "पसंदीदा" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 18, 54, 114, 24, 124, 66,
+                '<rect x="18" y="54" width="114" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/>' +
+                '<text x="75" y="70" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--accent-text)">' + esc(l.badge) + '</text>'
+              ) +
+              callout(2, 18, 88, 208, 72, 214, 108,
+                '<rect x="18" y="88" width="208" height="72" rx="12" fill="var(--bg-phone-card)" stroke="var(--accent)" stroke-width="1.2"/>' +
+                '<text x="30" y="109" font-size="10" font-weight="700" fill="var(--text)">' + esc(l.sender) + '</text>' +
+                '<text x="210" y="109" text-anchor="end" font-size="9" fill="var(--text-muted)">' + esc(l.dur) + '</text>' +
+                '<rect x="30" y="125" width="8" height="16" rx="3" fill="var(--accent)"/>' +
+                '<rect x="44" y="120" width="8" height="24" rx="3" fill="var(--accent)"/>' +
+                '<rect x="58" y="128" width="8" height="12" rx="3" fill="var(--accent-soft)"/>' +
+                '<rect x="72" y="118" width="8" height="26" rx="3" fill="var(--accent)"/>' +
+                '<rect x="86" y="124" width="8" height="18" rx="3" fill="var(--accent-soft)"/>' +
+                '<rect x="100" y="122" width="8" height="20" rx="3" fill="var(--accent)"/>'
+              ) +
+              callout(3, 18, 170, 208, 38, 214, 189,
+                '<circle cx="44" cy="189" r="16" fill="var(--accent)"/>' +
+                '<polygon points="40,181 52,189 40,197" fill="#fff"/>' +
+                '<rect x="72" y="176" width="90" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--border)"/>' +
+                '<text x="117" y="193" text-anchor="middle" font-size="9" font-weight="700" fill="var(--accent-text)">' + esc(l.move) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 1)
+            );
+          }
+        },
+        {
+          id: "delete-voicemail",
+          num: 7,
+          chip: { en: "Delete Voice Notes", hi: "वॉइस नोट हटाएँ" },
+          title: { en: "How to Delete Voice Notes", hi: "वॉइस नोट्स कैसे डिलीट करें" },
+          sub: { en: "Free up storage and automatically clear the badge count", hi: "स्टोरेज खाली करें और बैज गिनती अपने-आप अपडेट करें" },
+          keywords: "delete remove trash voicemail voice note clear badge डिलीट हटाएँ साफ",
+          tip: {
+            en: "When the last voice note is deleted, the unread number badge on the Voicemails tab hides automatically.",
+            hi: "आखिरी वॉइस नोट हटाते ही Voicemails टैब का नोटिफ़िकेशन बैज अपने-आप छिप जाता है।"
+          },
+          steps: [
+            { en: "Open the Voicemails tab and expand the voice note you want to remove.", hi: "Voicemails टैब खोलकर उस वॉइस नोट को विस्तारित करें जिसे हटाना है।" },
+            { en: "Tap the Delete button below the waveform player.", hi: "वेवफ़ॉर्म प्लेयर के नीचे Delete बटन पर टैप करें।" },
+            { en: "The note is deleted immediately and the mailbox count updates automatically.", hi: "नोट तुरंत डिलीट हो जाता है और गिनती अपने-आप अपडेट हो जाती है।" }
+          ],
+          svg: {
+            en: { h: "Voicemails", sender: "Saved Voice Note", del: "Delete", empty: "No voicemails", sub: "Badge hides at 0", t1: "Contacts", t2: "Voicemails", t3: "Favorites" },
+            hi: { h: "वॉइसमेल्स", sender: "सेव वॉइस नोट", del: "डिलीट", empty: "कोई वॉइसमेल नहीं", sub: "0 पर बैज छिप जाता है", t1: "कॉन्टैक्ट्स", t2: "वॉइसमेल", t3: "पसंदीदा" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 18, 60, 208, 48, 214, 84,
+                '<rect x="18" y="60" width="208" height="48" rx="12" fill="var(--bg-phone-card)" stroke="var(--accent)" stroke-width="1.2"/>' +
+                '<text x="30" y="88" font-size="10.5" font-weight="700" fill="var(--text)">' + esc(l.sender) + '</text>'
+              ) +
+              callout(2, 18, 120, 120, 32, 130, 136,
+                '<rect x="18" y="120" width="120" height="32" rx="16" fill="var(--red-soft)" stroke="var(--red-border)" stroke-width="1.4"/>' +
+                '<text x="78" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--red)">' + esc(l.del) + '</text>'
+              ) +
+              callout(3, 18, 166, 208, 46, 214, 189,
+                '<rect x="18" y="166" width="208" height="46" rx="12" fill="var(--bg-phone-card)" stroke="var(--border)" stroke-dasharray="4 3"/>' +
+                '<text x="122" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">' + esc(l.empty) + '</text>' +
+                '<text x="122" y="203" text-anchor="middle" font-size="8.6" fill="var(--text-muted)">' + esc(l.sub) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 1)
+            );
+          }
+        },
+        {
+          id: "change-theme",
+          num: 8,
+          chip: { en: "Theme & Language", hi: "थीम और भाषा" },
+          title: { en: "How to Change Theme & Language", hi: "थीम (Light / Dark) और भाषा कैसे बदलें" },
+          sub: { en: "Purple Light/Dark & EN | हिं stay synced across app and guide", hi: "पर्पल लाइट/डार्क और EN | हिं ऐप व गाइड में सिंक रहते हैं" },
+          keywords: "theme dark light purple language hindi english appearance color mode थीम डार्क लाइट पर्पल भाषा हिन्दी",
+          tip: {
+            en: "Both the main Contacts app and this User Guide share the exact same saved theme and language preference (EN | हिं).",
+            hi: "मुख्य संपर्क ऐप और यह उपयोग गाइड एक ही सेव की गई थीम और भाषा (EN | हिं) सेटिंग साझा करते हैं।"
+          },
+          steps: [
+            { en: "Tap the EN | हिं chip or the ☀️ Light / 🌙 Dark chip at the top-right corner of any screen.", hi: "किसी भी स्क्रीन के ऊपर दाईं ओर EN | हिं या ☀️ लाइट / 🌙 डार्क बटन पर टैप करें।" },
+            { en: "Or open Settings → Theme and pick Light or Dark.", hi: "या सेटिंग्स → थीम खोलकर लाइट या डार्क चुनें।" },
+            { en: "Your theme and language choices stay synced automatically across app restarts and this guide.", hi: "आपकी थीम और भाषा की पसंद ऐप और इस गाइड में अपने-आप सिंक रहती है।" }
+          ],
+          svg: {
+            en: { h: "Settings", langChip: "EN | हिं", chip: "☀️ Light", rowT: "Theme", opt1: "Light", opt2: "Dark", saved: "✓ Theme & lang synced", t1: "Contacts", t2: "Recents", t3: "Settings" },
+            hi: { h: "सेटिंग्स", langChip: "EN | हिं", chip: "☀️ लाइट", rowT: "थीम", opt1: "लाइट", opt2: "डार्क", saved: "✓ थीम व भाषा सिंक हैं", t1: "संपर्क", t2: "हाल की कॉल", t3: "सेटिंग्स" }
+          },
+          draw: function (l) {
+            return (
+              phoneShell(l.h) +
+              callout(1, 102, 22, 128, 22, 226, 20,
+                '<rect x="102" y="22" width="54" height="22" rx="11" fill="var(--bg-phone-card)" stroke="var(--accent)"/>' +
+                '<text x="129" y="36" text-anchor="middle" font-size="7.8" font-weight="700" fill="var(--accent-text)">' + esc(l.langChip) + '</text>' +
+                '<rect x="160" y="22" width="70" height="22" rx="11" fill="var(--bg-phone-card)" stroke="var(--accent)"/>' +
+                '<text x="195" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--text)">' + esc(l.chip) + '</text>'
+              ) +
+              callout(2, 18, 66, 208, 72, 214, 102,
+                '<rect x="18" y="66" width="208" height="72" rx="12" fill="var(--bg-phone-card)" stroke="var(--border)"/>' +
+                '<text x="30" y="88" font-size="10.5" font-weight="700" fill="var(--text)">' + esc(l.rowT) + '</text>' +
+                '<rect x="30" y="99" width="88" height="28" rx="9" fill="#faf8ff" stroke="#7c3aed" stroke-width="1.3"/>' +
+                '<text x="74" y="117" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1e1b2e">' + esc(l.opt1) + '</text>' +
+                '<rect x="126" y="99" width="88" height="28" rx="9" fill="#1a1229" stroke="#a78bfa" stroke-width="1.3"/>' +
+                '<text x="170" y="117" text-anchor="middle" font-size="8.8" font-weight="700" fill="#f5f3ff">' + esc(l.opt2) + '</text>'
+              ) +
+              callout(3, 44, 158, 156, 32, 190, 174,
+                '<rect x="44" y="158" width="156" height="32" rx="16" fill="var(--accent-soft)" stroke="var(--accent)"/>' +
+                '<text x="122" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent-text)">' + esc(l.saved) + '</text>'
+              ) +
+              phoneTabBar(l.t1, l.t2, l.t3, 2)
+            );
+          }
+        }
+      ];
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function phoneShell(title) {
+        return (
+          '<rect x="2" y="2" width="240" height="260" rx="22" fill="var(--bg-phone)" stroke="var(--border-strong)" stroke-width="2"/>' +
+          '<rect x="92" y="9" width="60" height="7" rx="3.5" fill="var(--border-strong)"/>' +
+          '<text x="20" y="38" font-size="13" font-weight="800" fill="var(--text)">' + esc(title) + '</text>'
+        );
+      }
+
+      function phoneTabBar(t1, t2, t3, activeIdx) {
+        var labels = [t1, t2, t3];
+        var out = '<rect x="6" y="226" width="232" height="32" rx="12" fill="var(--bg-phone-nav)" stroke="var(--border)" stroke-width="1"/>';
+        for (var i = 0; i < 3; i++) {
+          var cx = 46 + i * 76;
+          var color = i === activeIdx ? "var(--accent)" : "var(--text-muted)";
+          out += '<circle cx="' + cx + '" cy="236" r="3" fill="' + color + '"/>';
+          out += '<text x="' + cx + '" y="250" text-anchor="middle" font-size="8.2" font-weight="' + (i === activeIdx ? "700" : "500") + '" fill="' + color + '">' + esc(labels[i]) + '</text>';
+        }
+        return out;
+      }
+
+      function callout(stepNum, x, y, w, h, bx, by, inner) {
+        return (
+          '<g class="callout-target" data-step="' + stepNum + '">' +
+            inner +
+            '<rect class="callout-ring" x="' + (x - 2) + '" y="' + (y - 2) + '" width="' + (w + 4) + '" height="' + (h + 4) + '" rx="11"/>' +
+            '<circle class="callout-badge" cx="' + bx + '" cy="' + by + '" r="8.5"/>' +
+            '<text x="' + bx + '" y="' + (by + 3) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">' + stepNum + '</text>' +
+          '</g>'
+        );
+      }
+
+      var currentLang = "en";
+      try {
+        if (localStorage.getItem(LANG_KEY) === "hi") currentLang = "hi";
+      } catch (_e) {}
+
+      function getSavedTheme() {
+        try {
+          var t = localStorage.getItem(THEME_KEY);
+          if (t === "dark" || t === "light") return t;
+        } catch (_e) {}
+        return "light";
+      }
+
+      function applyTheme(theme) {
+        var val = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", val);
+        var meta = document.getElementById("guideMetaTheme");
+        if (meta) meta.setAttribute("content", val === "dark" ? "#0f0a1a" : "#faf8ff");
+        document.getElementById("themeIcon").textContent = val === "dark" ? "🌙" : "☀️";
+        document.getElementById("themeLabel").textContent = val === "dark" ? UI_TEXT[currentLang].themeDark : UI_TEXT[currentLang].themeLight;
+        try {
+          localStorage.setItem(THEME_KEY, val);
+        } catch (_e) {}
+      }
+
+      function highlightStep(cardEl, stepNum) {
+        cardEl.querySelectorAll(".step-item").forEach(function (li) {
+          li.classList.toggle("active", li.getAttribute("data-step") === String(stepNum));
+        });
+        cardEl.querySelectorAll(".callout-target").forEach(function (g) {
+          g.classList.toggle("active", g.getAttribute("data-step") === String(stepNum));
+        });
+      }
+
+      function renderChips() {
+        var strip = document.getElementById("chipsStrip");
+        strip.innerHTML = "";
+        CARDS.forEach(function (card) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jump-chip";
+          btn.setAttribute("data-target", card.id);
+          btn.textContent = card.num + ". " + card.chip[currentLang];
+          btn.addEventListener("click", function () {
+            var searchEl = document.getElementById("guideSearch");
+            if (searchEl.value) {
+              searchEl.value = "";
+              filterCards("");
+            }
+            strip.querySelectorAll(".jump-chip").forEach(function (c) { c.classList.remove("active"); });
+            btn.classList.add("active");
+            var target = document.getElementById("card-" + card.id);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          strip.appendChild(btn);
+        });
+      }
+
+      function renderCards() {
+        var grid = document.getElementById("cardsGrid");
+        grid.innerHTML = "";
+        CARDS.forEach(function (card) {
+          var article = document.createElement("article");
+          article.className = "guide-card";
+          article.id = "card-" + card.id;
+          article.setAttribute("data-search", (card.title.en + " " + card.title.hi + " " + card.sub.en + " " + card.sub.hi + " " + card.keywords + " " + card.steps.map(function (s) { return s.en + " " + s.hi; }).join(" ")).toLowerCase());
+
+          var stepsHtml = card.steps.map(function (st, idx) {
+            var n = idx + 1;
+            return (
+              '<li class="step-item" tabindex="0" role="button" data-step="' + n + '">' +
+                '<span class="step-num">' + n + '</span>' +
+                '<span class="step-text">' + esc(st[currentLang]) + '</span>' +
+              '</li>'
+            );
+          }).join("");
+
+          var svgLabels = card.svg[currentLang];
+          article.innerHTML =
+            '<div class="card-header">' +
+              '<div>' +
+                '<div class="card-title-row">' +
+                  '<span class="card-num-badge">' + card.num + '</span>' +
+                  '<h3>' + esc(card.title[currentLang]) + '</h3>' +
+                '</div>' +
+                '<p class="card-sub">' + esc(card.sub[currentLang]) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-body">' +
+              '<div>' +
+                '<ol class="steps-list">' + stepsHtml + '</ol>' +
+                '<div class="step-tip">' + esc(card.tip[currentLang]) + '</div>' +
+              '</div>' +
+              '<div class="mockup-wrap">' +
+                '<svg class="phone-svg" viewBox="0 0 244 264" role="img" aria-label="' + esc(card.title[currentLang]) + '">' +
+                  card.draw(svgLabels) +
+                '</svg>' +
+              '</div>' +
+            '</div>';
+
+          article.querySelectorAll(".step-item").forEach(function (li) {
+            var activate = function () {
+              highlightStep(article, li.getAttribute("data-step"));
+            };
+            li.addEventListener("click", activate);
+            li.addEventListener("keydown", function (e) {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                activate();
+              }
+            });
+          });
+
+          article.querySelectorAll(".callout-target").forEach(function (g) {
+            g.addEventListener("click", function () {
+              highlightStep(article, g.getAttribute("data-step"));
+            });
+          });
+
+          highlightStep(article, 1);
+          grid.appendChild(article);
+        });
+      }
+
+      function filterCards(rawQuery) {
+        var q = String(rawQuery || "").trim().toLowerCase();
+        var visible = 0;
+        document.querySelectorAll(".guide-card").forEach(function (card) {
+          var hay = card.getAttribute("data-search") || "";
+          var match = !q || hay.indexOf(q) !== -1;
+          card.classList.toggle("hidden", !match);
+          if (match) visible += 1;
+        });
+        document.getElementById("emptyResults").classList.toggle("hidden", visible > 0);
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === "hi" ? "hi" : "en";
+        document.documentElement.setAttribute("lang", currentLang);
+        try {
+          localStorage.setItem(LANG_KEY, currentLang);
+        } catch (_e) {}
+
+        var dict = UI_TEXT[currentLang];
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById("guideSearch").setAttribute("placeholder", dict.searchPlaceholder);
+        document.getElementById("langOptEn").classList.toggle("active", currentLang === "en");
+        document.getElementById("langOptHi").classList.toggle("active", currentLang === "hi");
+        document.getElementById("langToggleBtn").setAttribute("aria-label", currentLang === "hi" ? "भाषा बदलें (English या हिन्दी)" : "Switch language English or Hindi");
+        applyTheme(getSavedTheme());
+        renderChips();
+        renderCards();
+        filterCards(document.getElementById("guideSearch").value);
+      }
+
+      document.getElementById("langToggleBtn").addEventListener("click", function () {
+        applyLanguage(currentLang === "hi" ? "en" : "hi");
+      });
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        applyTheme(getSavedTheme() === "dark" ? "light" : "dark");
+      });
+      document.getElementById("guideSearch").addEventListener("input", function (e) {
+        filterCards(e.target.value);
+      });
+
+      applyLanguage(currentLang);
+    })();
+  </script>
+</body>
+</html>
